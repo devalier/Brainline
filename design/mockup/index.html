@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brainline claim pipeline</title>
+<meta name="claude:search" content="Interactive interface mockup for Brainline, a pipeline in which three AI agents check every claim before it ships. Claims travel left to right through five glass gates above a kanban board; select one to see its evidence, objection and verdict, or scrub the timeline to replay the run. Bright blue sky, glass rings and white cards. Sample data. Also: agent orchestration dashboard, fact-checking board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@500;600&display=swap">
+<style>
+/* One fixed palette in both themes: this is a daylight scene. */
+:root{color-scheme:light;--ink:#0b1440;--soft:#4c557c;--line:#d9def0;--blue:#1b3fe0;--sky:#e6edff;--red:#cf2a12;--redbg:#ffe6df;--held:#7a5200;--heldbg:#ffefc9;--h:Sora,"Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,blockquote{margin:0;padding:0}ol,ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 408px;min-height:100%}
+.left{display:flex;flex-direction:column}
+.flow{overflow-x:auto;flex:1;display:flex;background:linear-gradient(#2450e6,#7fb0ff 250px,#ffdcc0 385px,#fff 470px)}
+.wide{position:relative;min-width:960px;width:100%;display:flex;flex-direction:column}
+#sky{position:absolute;inset:0 0 auto;width:100%;height:470px;display:block;-webkit-mask:linear-gradient(#000 82%,#0000);mask:linear-gradient(#000 82%,#0000)}
+header{background:#2450e6;color:#fff;padding:14px 20px 10px;display:flex;gap:6px 24px;align-items:baseline;flex-wrap:wrap}
+header b{font:600 17px var(--h)}h1{font:500 17px/1.3 var(--h);flex:1 1 300px}
+header p{font-size:14px}
+.cols{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:12px}
+.gate{height:350px;padding:12px 10px;color:#fff;text-align:center}
+.gate h2{font:600 17px var(--h)}
+.gate p{font-size:13px;line-height:1.35}
+.board{flex:1;min-height:338px;align-items:start}
+.col{display:grid;gap:7px;padding:0 6px 12px}
+.card{display:block;width:100%;background:#fffffff2;border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.35;box-shadow:0 1px 0 #fff inset,0 6px 18px #1b3fe01f;border:1.5px solid #fff}
+.card span{display:flex;justify-content:space-between;font-weight:600;color:var(--blue)}
+.card em{font-style:normal}
+.card.passed{padding-block:6px}.card.passed span{display:inline;margin-inline-end:6px}.card.passed em{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.card.on{border-color:var(--ink)}
+.card:hover{box-shadow:0 8px 24px #1b3fe03d}
+.card.refuted,.card.blocked{background:var(--redbg)}.card.refuted span,.card.blocked span{color:var(--red)}
+.card.held{background:var(--heldbg)}.card.held span{color:var(--held)}
+.open{justify-self:stretch;background:var(--blue);color:#fff;border-radius:12px;padding:10px 12px;min-height:44px;font-weight:600;font-size:14px;text-align:center}
+.test{border-top:1px solid var(--line);padding:10px 20px 12px;background:#fff}
+.test p{font-size:14px;margin-bottom:8px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;align-items:center}
+.bars div{font-size:13px;line-height:1.3}
+.bars i{display:block;height:22px;margin-bottom:4px;background:var(--blue)}
+.bars div:last-child i{background:var(--red)}
+.play{position:sticky;bottom:0;display:flex;gap:14px;align-items:center;background:var(--ink);color:#fff;padding:6px 20px;z-index:3}
+.play button{min-height:44px;min-width:58px;font-weight:600}.play :focus-visible{outline-color:#fff}
+.track{position:relative;flex:1;height:44px}
+.track input{position:absolute;inset:0;width:100%;height:44px;margin:0;accent-color:#fff;background:none;cursor:pointer}
+#ticks{position:absolute;inset:3px 8px auto;height:8px;pointer-events:none}
+#ticks i{position:absolute;width:3px;height:8px;border-radius:2px;background:#7d95ff}
+#ticks i.bad{background:#ff7a5e}#ticks i.good{background:#fff}#ticks i.mid{background:#ffd36b}
+output{font-variant-numeric:tabular-nums;min-width:92px;text-align:end;font-size:14px}
+aside{border-inline-start:1px solid var(--line);padding:18px 22px 24px;background:#fff}
+@media(min-width:1101px){aside{position:sticky;top:0;height:100vh;overflow-y:auto}}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.tag{border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600;background:var(--sky);color:var(--blue)}
+.tag.refuted,.tag.blocked{background:var(--redbg);color:var(--red)}.tag.held{background:var(--heldbg);color:var(--held)}.tag.passed{background:var(--blue);color:#fff}
+aside h2{font:600 22px/1.25 var(--h);margin:10px 0 14px;text-wrap:balance}
+.paper{background:#f4f1ea;border-radius:4px;padding:12px 16px 14px;font:15px/1.55 Georgia,serif;color:#33323a;box-shadow:0 10px 24px #0b144024}
+.paper small{display:block;font:500 13px "Instrument Sans",sans-serif;color:#5b5868;margin-bottom:6px}
+mark{background:#ffd84d;color:#14131c;padding:1px 0}
+.steps{margin-top:18px}
+.steps li{position:relative;padding:0 0 14px 28px}
+.steps li::before{content:"";position:absolute;left:3px;top:5px;width:10px;height:10px;border-radius:50%;border:2px solid var(--blue);background:var(--blue)}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:9px;top:21px;bottom:-3px;width:2px;background:var(--line)}
+.steps .bad::before{background:var(--red);border-color:var(--red)}.steps .mid::before{background:#e0a100;border-color:#e0a100}
+.steps .wait{color:var(--soft)}.steps .wait::before{background:#fff;border-color:#aeb6d6}
+.steps h3{font:600 15px/1.4 "Instrument Sans",sans-serif;display:flex;justify-content:space-between;gap:10px}
+.steps h3 span{font-weight:400;font-size:13px;color:var(--soft)}
+details{font-size:14px;margin-top:3px}summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:26px}
+details p{color:var(--soft);padding-block:2px 4px}
+.report li{padding:10px 0;border-bottom:1px solid var(--line)}
+.report button{color:var(--blue);font-size:14px;font-weight:500;display:block;min-height:28px}
+aside h4{margin:18px 0 0;font:600 15px var(--h)}
+@media(max-width:1100px){main{display:block}aside{border:0;border-top:1px solid var(--line)}.play{gap:8px;padding-inline:12px}}
+@media(max-width:480px){output{min-width:44px}output span{display:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="left">
+  <header><b>Brainline</b><h1>Can Halden Bridge reopen to 40-tonne vehicles?</h1><p>Sample run, 3 documents</p></header>
+  <div class="flow" id="flow" tabindex="0" role="region" aria-label="Pipeline"><div class="wide">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="cols" id="gates"></div>
+    <div class="cols board" id="board"></div>
+  </div></div>
+  <section class="test">
+    <p><b>Planted-error test:</b> 2 of 40 false claims got through. That is 5%, with a 95% interval of 1 to 17%. Sample figures.</p>
+    <div class="bars" id="bars"></div>
+  </section>
+  <div class="play"><button id="go">Pause</button><button id="rate" aria-label="Playback speed">1×</button>
+    <div class="track"><div id="ticks"></div><input id="time" type="range" min="0" max="96" step="0.1" aria-label="Replay position"></div>
+    <output id="clock"></output></div>
+</div>
+<aside id="panel" aria-label="Selected claim"></aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),END=96,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const stages=[
+ {n:'Author',m:'Anthropic model',u:.021},
+ {n:'Quote check',m:'Code, no model',u:0},
+ {n:'Skeptic',m:'OpenAI model',u:.017},
+ {n:'Arbiter',m:'Google model',u:.012},
+ {n:'Report',m:'Code, no model',u:0}];
+// t: when the claim enters each stage; the last entry is when it is settled.
+const claims=[
+{id:'C1',s:'Span 2 deflected 11.8 mm under the 40 t test load',t:[4,10,16,26,34],end:'passed',src:'Load test log, page 4',pre:'Vehicle held stationary for 15 minutes. ',q:'Midspan deflection, span 2: 11.8 mm at 40 t',post:', recovering to 0.3 mm within ten minutes.',sk:'No objection. The span, the load and the reading all match.',skr:'Tried to show the figure came from another span or a lighter vehicle. The log names both.',ar:'Supported. The log states the claim directly.',arr:'One source line covers every part of the claim.'},
+{id:'C2',s:'The deflection limit is 25 mm per span',t:[8,14,20,31,39],end:'passed',src:'Load test log, page 2',pre:'Acceptance criteria. ',q:'Permissible live-load deflection for each span is 25 mm',post:' (design limit). Residual deflection must not exceed 1 mm.',sk:'No objection. The limit applies to each span.',skr:'Checked whether 25 mm was a total for the bridge. It is stated per span.',ar:'Supported. The limit and its scope both appear.',arr:'The claim repeats the criterion without widening it.'},
+{id:'C3',s:'All eight bearings were replaced in 2024',t:[12,19,26,40,52],end:'refuted',src:'Maintenance ledger, page 31',pre:'Oct 2024: ',q:'bearings 1 to 6 replaced',post:'. Bearings 7 and 8 deferred, parts on order.',sk:'Objection. The next sentence says bearings 7 and 8 were deferred.',skr:'The quote is real but covers six bearings. I read the lines around it for the other two and found them deferred.',ar:'Refuted. Six were replaced, not eight.',arr:'The Author’s quote and the Skeptic’s line come from the same entry. Together they contradict “all eight”.'},
+{id:'C4',s:'The north abutment shows no active corrosion',t:[17,24,28],end:'blocked',src:'Inspection report, page 12',pre:'Substructure. Active corrosion was observed at the north abutment drainage outlet. Repair is recommended within six months.',q:'',post:'',fake:'no active corrosion was observed at the north abutment'},
+{id:'C5',s:'The load test was carried out at 9 °C',t:[22,29,35,46,53],end:'passed',src:'Load test log, page 1',pre:'Start 08:40. Wind light. ',q:'Ambient temperature at start: 9 °C',post:'. Deck dry.',sk:'Minor objection. This is the starting temperature only.',skr:'Looked for later readings that differ. None are recorded.',ar:'Supported. No other temperature is recorded.',arr:'The objection is fair but does not change the finding.'},
+{id:'C6',s:'The bridge can carry 40 t vehicles in winter',t:[27,34,42,56,70],end:'held',src:'Load test log, page 6',pre:'Recommendations. ',q:'Repeat the test below 0 °C before winter operation',post:'.',sk:'Objection. The source asks for a winter test. It does not report one.',skr:'Searched all three documents for a result below 0 °C and found none.',ar:'Unproven. A person must decide.',arr:'Nothing shows the bridge fails in winter, and nothing shows it holds. The contract does not let me guess.'},
+{id:'C7',s:'The crack at joint 3 has not grown since 2022',t:[33,40,48,59,66],end:'passed',src:'Inspection report, page 9',pre:'Deck. ',q:'Crack at joint 3 measured 0.2 mm, unchanged from the 2022 survey',post:'. Continue annual monitoring.',sk:'No objection. The comparison with 2022 is explicit.',skr:'Checked for a second crack at joint 3 that could confuse the reading. There is none.',ar:'Supported. The report makes the same comparison.',arr:'Same joint, same measure, same baseline year.'},
+{id:'C8',s:'Bearings 7 and 8 were deferred in October 2024',t:[57,63,69,79,88],end:'passed',src:'Maintenance ledger, page 31',pre:'Oct 2024: bearings 1 to 6 replaced. ',q:'Bearings 7 and 8 deferred, parts on order',post:'.',sk:'No objection. The claim is limited to the date of the entry.',skr:'Looked for a later entry replacing them. None exists, and the claim does not go beyond October 2024.',ar:'Supported. This corrects refuted claim C3.',arr:'The new claim says only what the ledger says.'}];
+const words={passed:'Verified',refuted:'Refuted',blocked:'Quote not found',held:'Needs a person'},kind={passed:'good',refuted:'bad',blocked:'bad',held:'mid'};
+// Everything on screen is derived from the time alone, so replay and live view are the same code.
+const at=(c,t)=>{if(t<c.t[0])return null;const last=c.t.length-1;let i=0;while(i<last&&t>=c.t[i+1])i++;const done=i===last;return{stage:done?(c.end==='passed'?4:last-1):i,done,state:done?c.end:'active'}};
+let now=47,pick='C3',speed=1,running=!calm;
+
+$('gates').innerHTML=stages.map((s,i)=>`<div class="gate"><h2>${s.n}</h2><p>${s.m}</p><p id="g${i}"></p></div>`).join('');
+$('board').innerHTML=stages.map((s,i)=>`<div class="col" id="c${i}" aria-label="${s.n}"></div>`).join('');
+$('bars').innerHTML=[[40,'planted'],[26,'left after Quote check'],[7,'left after Skeptic'],[2,'missed after Arbiter']].map(([n,l])=>`<div><i style="width:${n/40*100}%"></i><b>${n}</b> ${l}</div>`).join('');
+$('ticks').innerHTML=claims.flatMap(c=>c.t.map((t,i)=>`<i class="${i===c.t.length-1?kind[c.end]:''}" style="left:${t/END*100}%"></i>`)).join('');
+const cards={};
+for(const c of claims){const b=document.createElement('button');b.id='card-'+c.id;b.onclick=()=>{pick=c.id;paint(true);reveal()};cards[c.id]=b}
+const narrow=matchMedia('(max-width:1100px)'),reveal=()=>{if(narrow.matches)$('panel').scrollIntoView({behavior:calm?'auto':'smooth'})};
+const openReport=document.createElement('button');openReport.className='open';openReport.id='open-report';openReport.textContent='Read the report';openReport.onclick=()=>{pick='report';paint(true);reveal()};
+$('c4').append(openReport);
+
+const step=(cls,name,meta,body,why)=>`<li class="${cls}"><h3>${name}<span>${meta}</span></h3><p>${body}</p>${why?`<details><summary>Reasoning summary</summary><p>${esc(why)}</p></details>`:''}</li>`;
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function dossier(c){
+ const a=at(c,now);if(!a)return `<div class="top"><span>${c.id}</span><span class="tag">Not written yet</span></div><h2>This claim starts at ${clock(c.t[0])}</h2>`;
+ const past=i=>c.t.length>i+1&&now>=c.t[i+1],w=i=>now>=c.t[i]&&c.t.length>i+1?'Working on it.':'Waiting.';
+ let h=`<div class="top"><span>Claim ${c.id}</span><span class="tag ${a.state}">${a.done?words[c.end]:'In '+stages[a.stage].n}</span></div><h2>${esc(c.s)}</h2>`;
+ h+=`<div class="paper"><small>${esc(c.src)}</small>${esc(c.pre)}${past(0)&&c.q?`<mark>${esc(c.q)}</mark>`:esc(c.q)}${esc(c.post)}</div><ol class="steps">`;
+ h+=past(0)?step('','Author',clock(c.t[1]),c.fake?`Cited “${esc(c.fake)}”.`:'Cited the highlighted passage.'):step('wait','Author','','Writing the claim and choosing a quote.');
+ if(c.fake){h+=past(1)?step('bad','Quote check',clock(c.t[2]),'Stopped. That sentence is not in the document. No model was asked for an opinion.')+step('wait','Skeptic','','Not called.')+step('wait','Arbiter','','Not called.'):step('wait','Quote check','',w(1))}
+ else{
+  h+=past(1)?step('','Quote check',clock(c.t[2]),'Exact match in the document.'):step('wait','Quote check','',w(1));
+  h+=past(2)?step(/^Obj/.test(c.sk)?'bad':/^Min/.test(c.sk)?'mid':'','Skeptic',clock(c.t[3]),esc(c.sk),c.skr):step('wait','Skeptic','',w(2));
+  h+=past(3)?step({refuted:'bad',held:'mid'}[c.end]||'','Arbiter',clock(c.t[4]),esc(c.ar),c.arr):step('wait','Arbiter','',w(3));
+ }
+ return h+'</ol>';
+}
+function report(){
+ const s=claims.map(c=>[c,at(c,now)]).filter(x=>x[1]?.done),ok=s.filter(x=>x[0].end==='passed'),no=s.filter(x=>x[0].end!=='passed');
+ const li=([c])=>`<li>${esc(c.s)}.<button data-c="${c.id}">${c.end==='passed'?esc(c.src):words[c.end]+', see why'}</button></li>`;
+ return `<div class="top"><span>Report</span><span class="tag ${now>=88?'passed':''}">${now>=88?'Complete':'Still running'}</span></div><h2>${now>=88?'Five claims verified. One needs a person.':'Only verified claims appear here'}</h2><ul class="report">${ok.map(li).join('')||'<li>Nothing verified yet.</li>'}</ul>${no.length?`<h4>Left out</h4><ul class="report">${no.map(li).join('')}</ul>`:''}`;
+}
+$('panel').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pick=b.dataset.c;paint(true)}};
+let key='',shownPick='';
+function paint(force){
+ $('time').value=now;$('clock').innerHTML=`${clock(now)}<span> of ${clock(END)}</span>`;
+ const st=claims.map(c=>at(c,now)),k=st.map(a=>a?a.stage+a.state:'-').join()+(now>=88);
+ if(k===key&&!force)return;key=k;
+ const old={};for(const c of claims)if(cards[c.id].isConnected)old[c.id]=cards[c.id].getBoundingClientRect();
+ const focused=document.activeElement;
+ claims.forEach((c,i)=>{const a=st[i],b=cards[c.id];if(!a){b.remove();return}
+  b.className='card '+a.state+(pick===c.id?' on':'');b.setAttribute('aria-pressed',pick===c.id);
+  b.innerHTML=`<span>${c.id}<em>${a.done?words[c.end]:'Checking'}</em></span>${esc(c.s)}`;
+  if(a.stage===0&&!a.done)b.querySelector('em').textContent='Writing';
+  const col=$('c'+a.stage);if(b.parentNode!==col)col.append(b)});
+ focused?.isConnected&&focused!==document.activeElement&&focused.focus({preventScroll:true});
+ if(!calm)for(const c of claims){const b=cards[c.id],o=old[c.id];if(!b.isConnected)continue;const n=b.getBoundingClientRect();
+  if(!o)b.animate([{opacity:0},{opacity:1}],400);else if(Math.abs(o.x-n.x)+Math.abs(o.y-n.y)>2)b.animate([{transform:`translate(${o.x-n.x}px,${o.y-n.y}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})}
+ stages.forEach((s,i)=>{const busy=st.filter(a=>a&&!a.done&&a.stage===i).length,calls=claims.filter(c=>c.t.length>i+1&&now>=c.t[i+1]).length;
+  $('g'+i).textContent=i===4?`${st.filter(a=>a?.state==='passed').length} verified`:`${busy?busy+' in progress':'Idle'}${s.u?', $'+(calls*s.u).toFixed(2):''}`});
+ const p=$('panel'),opened=pick===shownPick?[...p.querySelectorAll('details')].map(d=>d.open):[];
+ p.innerHTML=pick==='report'?report():dossier(claims.find(c=>c.id===pick));
+ p.querySelectorAll('details').forEach((d,i)=>d.open=!!opened[i]);
+ if(pick!==shownPick)p.scrollTop=0;shownPick=pick;
+}
+const label=()=>$('go').textContent=running?'Pause':now>=END?'Replay':'Play';
+$('go').onclick=()=>{if(now>=END)now=0;running=!running;label();paint()};
+$('rate').onclick=()=>{speed=speed===4?1:speed*2;$('rate').textContent=speed+'×'};
+$('time').oninput=e=>{now=+e.target.value;running=false;label();paint()};
+label();paint(true);
+$('flow').scrollLeft=$('c3').offsetLeft-$('flow').clientWidth/2+$('c3').offsetWidth/2;
+
+let draw=()=>{};
+try{draw=scene()}catch(e){console.warn('3D view unavailable:',e.message)}
+let prev=performance.now();
+function tick(ms){const dt=Math.min(.05,(ms-prev)/1000);prev=ms;
+ if(running){now=Math.min(END,now+dt*speed);if(now>=END){running=false;label()}paint()}
+ draw(ms/1000,dt);requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+function scene(){
+ const T=THREE,cv=$('sky'),R=new T.WebGLRenderer({canvas:cv,antialias:true});
+ R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const S=new T.Scene(),cam=new T.PerspectiveCamera(26,2,.1,100);cam.position.set(0,0,16);
+ const H=2*16*Math.tan(13*Math.PI/180),V='varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+ const noise='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=0.,w=.5;for(int i=0;i<5;i++){a+=w*n(p);p=p*2.03+7.1;w*=.5;}return a;}';
+ // Sky, sun and water in one full-screen shader.
+ const sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:0},a:{value:2}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}',
+  fragmentShader:noise+`varying vec2 v;uniform float t,a;
+  vec3 air(vec2 p){float y=clamp(p.y,0.,1.);vec3 c=mix(vec3(1.,.87,.74),vec3(.52,.72,1.),smoothstep(0.,.42,y));c=mix(c,vec3(.141,.314,.902),smoothstep(.3,1.,y));
+   float cl=smoothstep(.48,.85,fb(vec2(p.x*a*1.5+t*.012,y*6.)))*smoothstep(.75,.1,y);c=mix(c,vec3(1.,.97,.94),cl*.75);
+   float d=length(vec2((p.x-.74)*a,y*1.25-.05));c+=vec3(1.,.8,.55)*exp(-d*3.2)*.55;c=mix(c,vec3(1.,.99,.95),smoothstep(.105,.095,d)*.9);return c;}
+  void main(){float hz=.27;vec3 c;if(v.y>hz)c=air(vec2(v.x,(v.y-hz)/(1.-hz)));else{float k=(hz-v.y)/hz;
+   float w=(n(vec2(v.x*a*14.,k*60./(k+.35)+t*.7))-.5)*.05*(k+.2);c=air(vec2(v.x+w,k*.55+w));c=mix(c,vec3(.80,.89,1.),.25);
+   c+=vec3(1.,.9,.7)*smoothstep(.72,.95,n(vec2(v.x*a*30.,k*90./(k+.4)-t)))*exp(-abs(v.x-.74)*a*3.)*.6;c=mix(c,vec3(1.),smoothstep(.25,1.,k)*.8);}
+   gl_FragColor=vec4(min(c,1.),1.);}`}));
+ sky.frustumCulled=false;sky.renderOrder=-10;S.add(sky);
+ // Environment the glass reflects.
+ const ES=new T.Scene();ES.add(new T.Mesh(new T.SphereGeometry(20,32,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){vec3 c=mix(vec3(1.,.72,.5),vec3(.06,.2,.95),smoothstep(-.1,.7,p.y));c=mix(c,vec3(.9,.95,1.),smoothstep(0.,-.5,p.y));gl_FragColor=vec4(c,1.);}'})));
+ for(const[x,y,z,w,h,b]of[[6,9,6,9,1.5,9],[-9,3,7,1.2,9,7],[9,-2,5,1,7,5]]){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(b,b,b),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);ES.add(m)}
+ const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(ES,.01).texture;
+ const glass=o=>new T.MeshPhysicalMaterial({color:0xffffff,metalness:.55,roughness:.06,iridescence:1,iridescenceIOR:1.7,iridescenceThicknessRange:[180,520],clearcoat:1,envMapIntensity:1.25,transparent:o<1,opacity:o});
+ const RAD=1.72,TILT=.95,rings=stages.map((_,i)=>{
+  const g=new T.Group(),body=new T.Group();
+  const parts=o=>{const q=new T.Group();q.add(new T.Mesh(new T.TorusGeometry(RAD,.105,40,180),glass(o)));const thin=new T.Mesh(new T.TorusGeometry(RAD+.27,.018,12,180),glass(o));q.add(thin);
+   for(let k=0;k<3;k++){const arc=new T.Mesh(new T.TorusGeometry(RAD+.27,.05,14,40,.5),glass(o));arc.rotation.z=k*2.094;thin.add(arc)}q.userData.spin=thin;return q};
+  const top=parts(1);body.add(top);
+  // Soap film: ripples when a claim arrives, flushes red when one is stopped.
+  const film=new T.Mesh(new T.CircleGeometry(RAD-.08,64),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:{value:0},hit:{value:9},bad:{value:0},s:{value:i*7.3}},vertexShader:V,fragmentShader:noise+`varying vec2 v;uniform float t,hit,bad,s;void main(){vec2 p=(v-.5)*2.;float r=length(p);
+   float w=sin(r*22.-hit*11.)*exp(-hit*1.6)*exp(-abs(r-hit*.9)*3.);float k=fb(p*1.3+s+t*.06)*2.6+p.y*.7+w*.9;vec3 c=.76+.24*cos(6.283*(k*.8+vec3(0.,.33,.62)));
+   c=mix(c,vec3(1.,.25,.1),bad*.85);float al=.08+.4*pow(r,5.)+abs(w)*.5+bad*.35;gl_FragColor=vec4(c,al*smoothstep(1.,.985,r));}`}));
+  body.add(film);body.rotation.y=TILT;g.add(body);
+  const mir=new T.Group(),m2=parts(.2);m2.rotation.y=TILT;mir.add(m2);mir.scale.y=-1;mir.position.y=-2*RAD-1.05;g.add(mir);
+  g.position.y=.05;S.add(g);return{g,film:film.material.uniforms,spin:[top.userData.spin,m2.userData.spin],v:.15}});
+ // Stream of light that pinches as it passes each gate.
+ const N=2600,seed=new Float32Array(N*3);for(let i=0;i<N*3;i++)seed[i]=Math.random();
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(seed,3));
+ const stream=new T.Points(pg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0},w:{value:10},col:{value:2},px:{value:R.getPixelRatio()}},
+  vertexShader:`uniform float t,w,col,px;varying float a;void main(){float u=fract(position.x+t*(.018+.03*position.z));float x=(u-.5)*w;float c=cos(6.283*x/col);float sp=mix(.62,.12,.5+.5*c);
+   float an=position.y*6.283+t*.5+x*.9;float r=sqrt(fract(position.z*17.))*sp;gl_Position=projectionMatrix*modelViewMatrix*vec4(x,.05+sin(an)*r,cos(an)*r,1.);gl_PointSize=(1.2+2.6*fract(position.y*31.))*px;a=(.35+.65*fract(position.y*13.))*smoothstep(0.,.08,u)*smoothstep(1.,.9,u);}`,
+  fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.96,.86,a*smoothstep(.5,.1,d));}'}));
+ stream.frustumCulled=false;S.add(stream);
+ const gc=document.createElement('canvas');gc.width=gc.height=128;const x=gc.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'#fff');gr.addColorStop(.18,'#ffffffcc');gr.addColorStop(.45,'#ffffff33');gr.addColorStop(1,'#fff0');x.fillStyle=gr;x.fillRect(0,0,128,128);
+ const glow=new T.CanvasTexture(gc),ball=new T.SphereGeometry(.13,24,16),chip=new T.TetrahedronGeometry(.1);
+ const beads=claims.map((c,i)=>{const m=new T.Mesh(ball,new T.MeshBasicMaterial({color:0xffffff})),s=new T.Sprite(new T.SpriteMaterial({map:glow,transparent:true,depthWrite:false}));m.add(s);S.add(m);
+  const bits=[];return{c,i,m,s,bits,was:undefined,x:0,y:0,z:0,fresh:true}});
+ const shards=[];
+ const burst=(b,col)=>{for(let k=0;k<34;k++){const m=new T.Mesh(chip,new T.MeshBasicMaterial({color:col,transparent:true}));m.position.copy(b.m.position);m.scale.setScalar(.4+Math.random()*1.3);S.add(m);const a=Math.random()*6.28,v=.6+Math.random()*2.2;shards.push({m,v:new T.Vector3(Math.cos(a)*v*.8,Math.sin(a)*v+.5,(Math.random()-.3)*v),l:1.8})}};
+ let W=0,colW=2,xs=[];
+ const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||w===W)return;W=w;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  const u=H/h,cw=(w-24)/5;colW=cw*u;xs=stages.map((_,i)=>(12+cw*(i+.5)-w/2)*u);
+  const off=(h/2-212)*u;cam.position.y=-off+.05;sky.material.uniforms.a.value=w/h;stream.material.uniforms.w.value=w*u*1.05;stream.material.uniforms.col.value=colW;
+  rings.forEach((r,i)=>r.g.position.x=xs[i]);for(const b of beads)b.fresh=true};
+ const ro=new ResizeObserver(size);ro.observe(cv);size();
+ const white=new T.Color(0xffffff),red=new T.Color(0xe8341a),gold=new T.Color(0xffb81f);
+ return(t,dt)=>{
+  if(calm){t=3;}
+  sky.material.uniforms.t.value=stream.material.uniforms.t.value=t;
+  const busy=[0,0,0,0,0];
+  for(const b of beads){const a=at(b.c,now),id=a?a.stage+a.state:'';b.m.visible=!!a;if(!a){b.was='';b.fresh=true;continue}
+   if(!a.done)busy[a.stage]++;
+   if(b.was!==undefined&&id!==b.was&&!b.fresh){rings[a.stage].film.hit.value=0;if(a.done&&b.c.end!=='passed'&&running){const r=b.c.end==='held'?gold:red;burst(b,r);if(b.c.end!=='held')rings[a.stage].film.bad.value=1}}
+   b.was=id;
+   const an=b.i*2.4+t*(a.done&&a.state!=='passed'?.12:.55),rr=a.done?(a.state==='passed'?.95:1.2):.62;
+   let X=xs[a.stage]+Math.cos(an)*rr*.55,Y=.05+Math.sin(an)*rr,Z=.5+Math.cos(an)*rr*-.6;
+   const e=b.fresh||calm?1:1-Math.exp(-dt*3.2);b.fresh=false;b.x+=(X-b.x)*e;b.y+=(Y-b.y)*e;b.z+=(Z-b.z)*e;b.m.position.set(b.x,b.y,b.z);
+   const col=a.state==='held'?gold:a.done&&a.state!=='passed'?red:white;b.m.material.color.copy(col);b.s.material.color.copy(col);
+   const on=pick===b.c.id;b.m.scale.setScalar(on?1.5:1);b.s.scale.setScalar(on?1.5:1.05)}
+  rings.forEach((r,i)=>{r.film.t.value=t;r.film.hit.value=calm?9:r.film.hit.value+dt;r.film.bad.value*=Math.exp(-dt*.9);r.v+=((busy[i]?.7:.08)-r.v)*dt*2;if(!calm)for(const s of r.spin)s.rotation.z+=dt*r.v;r.g.rotation.y=-Math.atan2(r.g.position.x,16)+(calm?0:Math.sin(t*.3+i)*.05)});
+  for(let k=shards.length;k--;){const s=shards[k];s.l-=dt;if(s.l<=0){S.remove(s.m);s.m.material.dispose();shards.splice(k,1);continue}s.v.y-=dt*2.4;s.m.position.addScaledVector(s.v,dt);s.m.rotation.x+=dt*5;s.m.rotation.y+=dt*4;s.m.material.opacity=Math.min(1,s.l)}
+  R.render(S,cam)};
+}
+}
+</script>
+</body>
+</html>
