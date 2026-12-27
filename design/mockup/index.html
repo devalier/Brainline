@@ -48,7 +48,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .lane.off{opacity:.25}
 .ask{position:absolute;z-index:3;right:62px;background:var(--ink);color:var(--bg);border-radius:99px;min-height:32px;padding:0 13px;font-weight:600;font-size:13px;white-space:nowrap}
 .ask.stop{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-.crew{border-top:1px solid var(--line);margin:4px 28px 0;padding:4px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:0 8px}
+.crew{border-top:1px solid var(--line);margin:4px 28px 0;padding:4px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:0 8px}
 .crew button{padding:6px 12px;border-radius:8px;font-size:13px;line-height:1.4;color:var(--soft);min-height:48px}
 .crew b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 .crew [aria-pressed=true]{background:var(--track)}
@@ -105,12 +105,12 @@ details p{padding:0 0 12px}
 .tracks svg{width:62px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .tracks .plain{margin-left:auto;color:var(--ink)}
 .scroller{flex:1;overflow-x:auto;margin:6px 28px 0;display:flex}
-.stage{position:relative;flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(196px,1fr)}
+.stage{position:relative;flex:1;display:grid;margin-top:10px}
 .step{position:relative;border-left:1px solid var(--line);border-radius:0 8px 8px 0}
 .step.on{background:var(--track)}.step.over{box-shadow:inset 0 0 0 2px var(--ink)}
 .step>button.sh{position:relative;z-index:2;display:block;width:100%;padding:10px 12px;min-height:62px}
 .sh b{display:block;font-weight:600;font-size:17px}.sh small{font-size:13px;color:var(--soft)}
-.chip{position:absolute;z-index:2;left:30px;right:30px;height:40px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:space-between;padding-left:12px;cursor:grab}
+.chip{position:absolute;z-index:2;left:20px;right:20px;height:40px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:space-between;padding-left:12px;cursor:grab}
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.auto{background:var(--bg);color:var(--ink);border:1.5px dashed var(--soft);cursor:pointer}.chip.auto em,.chip.you em{font-style:normal;font-weight:500;color:var(--soft);padding-right:12px}
 .chip.you{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
@@ -133,6 +133,13 @@ details p{padding:0 0 12px}
 .warn{color:var(--ink)!important;font-weight:600;margin-top:10px}
 button:disabled{opacity:.4;cursor:default}
 #openTrack{margin-top:14px}
+.ghost2{box-shadow:inset 0 0 0 1.5px var(--ink);border-radius:10px;min-height:46px;padding:0 18px;font-weight:600}
+.err{position:absolute;z-index:2;left:12px;bottom:12px;font-size:13px;color:var(--soft)}.err b{display:block;font:600 22px/1.2 Sora,"Trebuchet MS",sans-serif;color:var(--ink)}
+.set{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.set b{display:block;font-size:15px;color:var(--ink);font-weight:600}.set span{color:var(--soft);font-size:14px}
+#inspect .set input{appearance:none;flex:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;margin:0;cursor:pointer}
+#inspect .set input::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 1px var(--soft)}
+#inspect .set input:checked{background:var(--k)}#inspect .set input:checked::after{left:22px;box-shadow:none}
 #inspect .decide button{margin:0}
 @media(max-width:700px){.top,.tracks{padding-inline:16px}.scroller,.dock{margin-inline:16px}.sum{margin-left:0}.top input.goal{font-size:20px}.tracks .plain{margin-left:0}}
 </style>
@@ -143,7 +150,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="left">
 <div id="over" hidden>
   <form class="new" id="form"><h1>Brainline</h1>
-    <input id="goal" autocomplete="off" aria-label="New objective" placeholder="What do you want to achieve?">
+    <input id="goal" autocomplete="off" aria-label="New objective" placeholder="What do you want to achieve?" value="Build Brainline. Claude builds, Antigravity checks">
     <select id="kind" aria-label="Kind of objective"></select><button class="solid" id="start">Set up</button></form>
   <div class="bar" id="bar"></div>
   <main><div class="heads g"><span>Objective</span><span>Plan</span><span>Work</span><span>Check</span><span>You</span><span>Done</span></div>
@@ -151,11 +158,10 @@ button:disabled{opacity:.4;cursor:default}
   <div class="crew" id="crew" role="group" aria-label="Agents"></div>
 </div>
 <div id="setup">
-  <div class="top"><div><button class="back" id="back">All objectives</button><span class="sum" id="sum"></span><label>Stop at $ <input class="cap" id="cap" inputmode="decimal" value="5"></label><button class="solid" id="launch">Start</button></div>
+  <div class="top"><div><button class="back" id="back">All objectives</button><span class="sum" id="sum"></span><button class="back" id="addStep">Add a step</button><button class="ghost2" id="halt">Stop</button><button class="solid" id="launch">Start</button></div>
     <div><input class="goal" id="goal2" aria-label="Objective" autocomplete="off"><select id="kind2" aria-label="Kind of objective"></select></div></div>
-  <div class="tracks" id="tracks" role="group" aria-label="Track"></div>
   <div class="scroller"><div class="stage" id="stage"><canvas id="cv2" aria-hidden="true"></canvas></div></div>
-  <div class="dock"><header><span><b>Your agents.</b> Drag one onto a step, or click it and then choose a step.</span><span><label>Auto picks <select id="pref" style="min-height:44px;border:0;background:none;font-weight:600"><option value="q">the best fit</option><option value="c">the cheapest</option><option value="l">local only</option></select></label> <button id="connect">Connect an agent</button></span></header><ul id="dock"></ul></div>
+  <div class="dock"><header><span><b>Your agents.</b> Drag one onto a step, or click it and then choose a step.</span><span><button id="connect">Connect an agent</button></span></header><ul id="dock"></ul></div>
 </div>
   <div class="play"><button id="go">Pause</button><button id="rate" aria-label="Speed">1×</button><input id="time" type="range" min="0" max="300" step="0.1" aria-label="Replay position"><output id="clock"></output><button id="look"></button></div>
 </div>
@@ -213,7 +219,8 @@ const acts={};let now=100,pick='o1',only='',who='',speed=1,running=!matchMedia('
 
 // Everything shown is worked out from the clock and your recorded answers, so replay is exact.
 const answered=k=>acts[k]&&acts[k].t<=now?acts[k]:null;
-function read(o){
+const clockOf=o=>o.stop!=null&&now>o.stop?o.stop:now,halted=o=>o.stop!=null&&now>=o.stop;
+function read(o){const now=clockOf(o);
  const pe=o.start+o.plan,L=[];
  o.lanes.forEach((l,j)=>{const from=l.after!=null?L[l.after].end+4:pe+l.d,mid=from+l.s,key=o.id+j,a=l.ask&&answered(key);
   const end=l.ask?(a?Math.max(a.t,mid)+l.more:Infinity):mid;
@@ -222,7 +229,8 @@ function read(o){
  const we=o.forever?Infinity:Math.max(...L.map(l=>l.end)),ce=we+o.check,fa=o.ask?answered(o.id):null,de=o.ask?(fa?Math.max(fa.t,ce):Infinity):ce;
  const asks=L.filter(l=>l.st==='asking'||l.st==='stopped').map(l=>({key:l.key,...l.ask,lane:L.indexOf(l)}));
  if(o.ask&&now>=ce&&!fa)asks.push({key:o.id,...o.ask,lane:-1});
- const phase=now<pe?'Planning':now>=de?'Done':now>=ce?'Waiting for you':now>=we?'Being checked':asks.length?(asks[0].stop?'Stopped, needs you':'Working, needs you'):o.forever?'Watching':'Working';
+ if(halted(o))asks.length=0;
+ const phase=halted(o)?'Stopped by you':now<pe?'Planning':now>=de?'Done':now>=ce?'Waiting for you':now>=we?'Being checked':asks.length?(asks[0].stop?'Stopped, needs you':'Working, needs you'):o.forever?'Watching':'Working';
  return{o,pe,L,we,ce,de,asks,phase,on:now>=o.start};
 }
 const PITCH=40,phone=()=>innerWidth<=700,top0=()=>phone()?56:5;
@@ -251,7 +259,7 @@ let shown='';
 function paintPanel(r){const o=r.o,k=kinds[o.kind],p=$('panel');p.style.cssText=colour(o.kind);
  let h=`<p class="kind">${k.n}</p><h2>${esc(o.title)}</h2><p><b>Done when:</b> ${k.done}</p><p><b>Asks you before:</b> ${k.rule}</p>`;
  for(const a of r.asks)h+=`<div class="decide"><p>${esc(a.t)}</p>${a.pics?'':`<div>${a.a.map((x,i)=>`<button class="${i?'':'solid'}" data-act="${a.key}" data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}</div>`;
- h+=view(r)+`<h3>Who is working on it</h3>`+r.L.map((l,j)=>`<details data-j="${j}"><summary><span><b>${esc(l.w)}</b> ${esc(l.what)}</span><span>${words[l.st]}</span></summary><p><b>${l.lv}.</b> ${l.st==='queued'?'Not started.':esc(l.why)}</p></details>`).join('')+`${o.proj?'<button class="solid" id="openTrack">Open its track</button>':''}<h3>How it is checked</h3><p>${k.check}. ${now>=r.ce?'Passed.':now>=r.we?'Running now.':'Not started.'}</p>`;
+ h+=view(r)+`<h3>Who is working on it</h3>`+r.L.map((l,j)=>`<details data-j="${j}"><summary><span><b>${esc(l.w)}</b> ${esc(l.what)}</span><span>${words[l.st]}</span></summary><p><b>${l.lv}.</b> ${l.st==='queued'?'Not started.':esc(l.why)}</p></details>`).join('')+`${o.proj?'<button class="solid" id="openTrack">Open its track</button>':''}<h3>How it is checked</h3><p>${o.proj&&!o.proj.tri?'Double-check is off, so you are the check.':k.check+'.'} ${o.proj&&!o.proj.tri||halted(o)?'':now>=r.ce?'Passed.':now>=r.we?'Running now.':'Not started.'}</p>`;
  const mine=[...r.L.map(l=>l.a),o.ask&&answered(o.id)].filter(Boolean);if(mine.length)h+=`<h3>Your decisions</h3><p>${mine.map(a=>`${clock(a.t)} ${esc(a.say)}`).join('<br>')}</p>`;
  h+='<p class="note">Sample data. Nothing is really running.</p>';
  if(shown===h)return;const same=p.dataset.id===o.id,op=same?[...p.querySelectorAll('details')].map(d=>d.open):[],f=p.contains(document.activeElement)?document.activeElement.dataset.act:null;
@@ -291,7 +299,7 @@ function draw(ms){
  const C=Object.fromEntries(Object.entries(probe).map(([k,e])=>[k,getComputedStyle(e).color])),G=gates();
  x.strokeStyle=C.line;x.lineWidth=1;for(const g of G.slice(0,5)){x.beginPath();x.moveTo(g+.5,0);x.lineTo(g+.5,h);x.stroke()}
  const dot=(a,b,r,hollow)=>{x.beginPath();x.arc(a,b,r,0,TAU);if(hollow){x.fillStyle=C.bg;x.fill();x.lineWidth=2;x.stroke()}else x.fill()};
- for(const r of all){const o=r.o,el=$(o.id);if(el.hidden)continue;
+ for(const r of all){const o=r.o,el=$(o.id),now=clockOf(o);if(el.hidden)continue;
   const Y=el.offsetTop,ym=Y+midY(o),col=C[o.kind],seed=+o.id.slice(1)*7;
   x.strokeStyle=x.fillStyle=col;
   const trace=(x0,px,y,s,e,amp,base=0)=>{x.beginPath();x.moveTo(x0,y-wave(s,base)*(base?amp:0));let q=0;for(let a=0;a<e;a+=.12){q=wave(s,base+a)*Math.min(1,(e-a)*2+.2);x.lineTo(x0+a*px,y-q*amp)}x.lineTo(x0+e*px,y);x.stroke();x.save();x.globalAlpha*=.14;x.lineTo(x0,y);x.fill();x.restore()};
@@ -329,33 +337,37 @@ $('bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='
 $('crew').onclick=e=>{const b=e.target.closest('button');if(b){who=who===b.dataset.w?'':b.dataset.w;paint()}};
 let manual=false;$('goal').oninput=()=>{if(manual)return;const v=$('goal').value,k=['watch','operate','analyse','create','research','build'].find(k=>kinds[k].hint.test(v));if(k)$('kind').value=k};
 $('kind').onchange=()=>manual=true;
-$('form').onsubmit=e=>{e.preventDefault();const t=$('goal').value.trim();if(!t){$('goal').focus();return}openSetup(newProj(t,$('kind').value));$('goal').value='';manual=false};
+$('form').onsubmit=e=>{e.preventDefault();const t=$('goal').value.trim();if(!t){$('goal').focus();return}openSetup(newProj(t,$('kind').value));listen(t);build();$('goal').value='';manual=false};
 $('go').onclick=()=>{if(now>=END)now=0;running=!running;label();paint()};
 $('rate').onclick=()=>{speed=speed===4?1:speed*2;$('rate').textContent=speed+'×'};
 $('time').oninput=e=>{now=+e.target.value;running=false;label();paint()};
 
 // ---- Setup and track: choosing the crew and watching the run are the same screen.
 const makeName={build:'Build',create:'Create',research:'Research',analyse:'Analyse',operate:'Prepare',watch:'Watch'};
-const tracks=[['loop','Check and fix','<path d="M2 9h58M44 9c0 14-24 14-24 0"/>'],['straight','Straight through','<path d="M2 13h58"/>'],['side','Side by side','<path d="M2 13h10c6 0 6-9 12-9h14c6 0 6 9 12 9h10M12 13c6 0 6 9 12 9h14c6 0 6-9 12-9"/>']];
-const about={plan:'Read the objective, split it into parts, and say how each part will be tested.',make:'Do the work in the plan. Show proof for each part.',check:'Try to break the result. Do not read the maker’s reasoning first.',custom:'Describe what this step should do.',you:'You see the result and the proof, then decide.'};
+const about={plan:'Read the objective, split it into parts, and say how each part will be tested.',make:'Do the work in the plan. Show proof for each part.',check:'Try to prove the result wrong. Do not read the maker’s reasoning first.',judge:'Weigh the work against the challenge. Accept only what is proven.',custom:'Describe what this step should do.',you:'You see the result and the proof, then decide.'};
 let setup=true,P=null,sel=0,held='',agentSel='',connecting=null,lastI='';
-function newProj(goal,kind){return{goal,kind,track:'loop',cap:5,o:null,steps:[{t:'plan',n:'Plan',a:[],say:about.plan},{t:'make',n:makeName[kind],a:[],say:about.make},{t:'check',n:'Check',a:[],say:about.check},{t:'you',n:'You',a:[],say:about.you}]}}
-const roleOf=st=>st.t==='make'?P.kind:st.t==='custom'?'write':st.t;
+// Trinity is a switch: it adds two steps, Challenge and Judge, after the work.
+const errs={make:'12%',check:'3%',judge:'1%'},triFor=k=>['build','research','analyse'].includes(k),noA=st=>st.t==='you'||st.t==='set';
+function trinity(p,on){p.tri=on;const has=p.steps.some(x=>x.t==='check');if(on&&!has){const i=p.steps.findIndex(x=>x.t==='make')+1;p.steps.splice(i,0,...(p.kept||[{t:'check',n:'Challenge',a:[],say:about.check},{t:'judge',n:'Judge',a:[],say:about.judge}]))}
+ if(!on&&has){p.kept=p.steps.filter(x=>x.t==='check'||x.t==='judge');p.steps=p.steps.filter(x=>!p.kept.includes(x))}}
+function newProj(goal,kind){const p={goal,kind,two:false,pref:'q',cap:5,o:null,steps:[{t:'set',n:'Set up',a:[]},{t:'plan',n:'Plan',a:[],say:about.plan},{t:'make',n:makeName[kind],a:[],say:about.make},{t:'you',n:'You',a:[],say:about.you}]};trinity(p,triFor(kind));return p}
+const roleOf=st=>st.t==='make'?P.kind:st.t==='custom'?'write':st.t==='judge'?'check':st.t;
 // Auto choice is plain code: right skill first, a different maker for checking, then your preference.
-function auto(st){const pref=$('pref').value,role=roleOf(st);let c=agents.filter(a=>a.good.includes(role)&&(pref!=='l'||a.where!=='Cloud'));
+function auto(st){const pref=P.pref,role=roleOf(st);let c=agents.filter(a=>a.good.includes(role)&&(pref!=='l'||a.where!=='Cloud'));
  if(pref==='l'){const free=c.filter(a=>a.c===0);if(free.length)c=free}
  let why=pref==='c'?'Cheapest agent that can do this':pref==='l'?'Runs on this computer for free':'Best fit among your agents';
- if(st.t==='check'){const mk=crewOf(P.steps.find(x=>x.t==='make')).map(a=>a.from),other=c.filter(a=>!mk.includes(a.from));if(other.length){c=other;why+=', from a different maker'}}
+ if(st.t==='check'||st.t==='judge'){const mk=P.steps.filter(x=>x.t==='make'||st.t==='judge'&&x.t==='check').flatMap(crewOf).map(a=>a.from),other=c.filter(a=>!mk.includes(a.from));if(other.length){c=other;why+=', from a different company'}}
  c.sort((a,b)=>pref==='c'?a.c-b.c||b.q-a.q:b.q-a.q||a.c-b.c);
- const n=st.t==='make'&&P.track==='side'?2:1,out=[];for(const a of c)if(out.length<n&&!out.some(x=>x.from===a.from))out.push(a);
+ const n=st.t==='make'&&P.two?2:1,out=[];for(const a of c)if(out.length<n&&!out.some(x=>x.from===a.from))out.push(a);
  return{list:out,why}}
-const crewOf=st=>st.t==='you'?[]:st.a.length?st.a.map(named2):auto(st).list;
-const clash=()=>{const m=crewOf(P.steps.find(x=>x.t==='make')),c=P.steps.find(x=>x.t==='check');return crewOf(c).find(a=>m.some(b=>b.from===a.from))};
+const crewOf=st=>noA(st)?[]:st.a.length?st.a.map(named2):auto(st).list;
+const clash=st=>{const m=crewOf(P.steps.find(x=>x.t==='make'));return crewOf(st).find(a=>m.some(b=>b.from===a.from))};
 // When each step runs, in seconds from Start. Each pass also says which part of its column it fills.
-function plan(p){let t=0;const S=p.steps.map(()=>[]),mk=p.steps.findIndex(x=>x.t==='make'),ck=p.steps.findIndex(x=>x.t==='check'),loop=p.track==='loop',save=P;P=p;
+function plan(p){let t=0;const S=p.steps.map(()=>[]),mk=p.steps.findIndex(x=>x.t==='make'),ck=p.steps.findIndex(x=>x.t==='check'),loop=p.tri,save=P;P=p;
  p.steps.forEach((st,i)=>{const n=Math.max(1,crewOf(st).length);
+  if(st.t==='set'){S[i]=[{a:t,b:t+1,f:0,g:1,l:0}];t+=1;return}
   if(st.t==='you'){S[i]=[{a:t,b:Infinity,f:0,g:1,l:0}];return}
-  const base={plan:8,make:p.kind==='watch'?1e6:22,check:12,custom:10}[st.t];let end=t;
+  const base={plan:8,make:p.kind==='watch'?1e6:22,check:12,judge:7,custom:10}[st.t];let end=t;
   for(let l=0;l<n;l++){const b=t+base+(st.t==='make'?l*6:l*2);S[i].push({a:t,b,f:0,g:loop&&(i===mk||i===ck)?.58:1,l});end=Math.max(end,b)}
   t=end;
   if(i===ck&&loop&&p.kind!=='watch'){const m=S[mk].length;t+=2.5;S.back=[end,t];for(let l=0;l<m;l++)S[mk].push({a:t,b:t+9,f:.66,g:1,l,fix:1});t+=9;for(let l=0;l<n;l++)S[i].push({a:t,b:t+8,f:.66,g:1,l,fix:1});t+=8}});
@@ -363,25 +375,25 @@ function plan(p){let t=0;const S=p.steps.map(()=>[]),mk=p.steps.findIndex(x=>x.t
 const stepCost=(S,i,el)=>S[i].reduce((m,x)=>{const g=crewOf(P.steps[i])[x.l];return m+(g?g.c*Math.max(0,Math.min(el,x.b,x.a+60)-x.a):0)},0);
 const roughly=v=>v<.005?'free':'about '+money(v);
 const money=v=>v<.005?'free':'$'+v.toFixed(2);
-const since=()=>P.o?now-P.o.start:-1;
-const state=(S,i)=>{const e=since(),x=S[i];if(!P.o||e<x[0].a)return P.o?'Waiting':'';if(P.steps[i].t==='you')return answered(P.o.id)?'Accepted':'Your turn';if(x.some(q=>e>=q.a&&e<q.b))return x.some(q=>q.fix&&e>=q.a)?(P.steps[i].t==='check'?'Checking again':'Fixing'):'Working';return e>=Math.max(...x.map(q=>q.b))?'Finished':'Waiting for the check'};
-function openSetup(p){setup=true;P=p;sel=p.o?1:0;held=agentSel='';connecting=null;$('over').hidden=true;$('setup').hidden=false;$('panel').hidden=true;$('inspect').hidden=false;$('goal2').value=p.goal;$('kind2').value=p.kind;$('cap').value=p.cap;build();scrollTo(0,0)}
-function closeSetup(){setup=false;$('over').hidden=false;$('setup').hidden=true;$('panel').hidden=false;$('inspect').hidden=true;if(P.o)pick=P.o.id;crewRow();shown='';paint()}
+const since=()=>P.o?clockOf(P.o)-P.o.start:-1;
+const state=(S,i)=>{const e=since(),x=S[i];if(P.o&&halted(P.o)&&e<Math.max(...x.map(q=>q.b)))return e<x[0].a?'Not started':'Stopped';if(!P.o||e<x[0].a)return P.o?'Waiting':'';if(P.steps[i].t==='you')return answered(P.o.id)?'Accepted':'Your turn';if(x.some(q=>e>=q.a&&e<q.b))return x.some(q=>q.fix&&e>=q.a)?(P.steps[i].t==='check'?'Challenging again':'Fixing'):'Working';return e>=Math.max(...x.map(q=>q.b))?'Finished':P.steps[i].t==='check'?'Waiting for the fix':'Being challenged'};
+function openSetup(p){setup=true;P=p;sel=p.o?1:0;held=agentSel='';connecting=null;$('over').hidden=true;$('setup').hidden=false;$('panel').hidden=true;$('inspect').hidden=false;$('goal2').value=p.goal;$('kind2').value=p.kind;build();scrollTo(0,0)}
+function closeSetup(){setup=false;$('over').hidden=false;$('setup').hidden=true;$('panel').hidden=false;$('inspect').hidden=true;if(P?.o)pick=P.o.id;crewRow();shown='';paint()}
 let pad=0;const LP=92,chipY=(st,l)=>{const m=Math.max(...P.steps.map(x=>Math.max(1,crewOf(x).length))),n=Math.max(1,crewOf(st).length);return 70+pad+((m-n)/2+l)*LP};
 function build(){
- const S=plan(P),lock=!!P.o;$('stage').style.cssText=colour(P.kind)+`;min-height:${70+Math.max(...P.steps.map(x=>Math.max(1,crewOf(x).length)))*LP+76}px`;
+ const S=plan(P),lock=!!P.o;$('stage').style.cssText=colour(P.kind)+`;grid-template-columns:132px repeat(${P.steps.length-2},minmax(172px,1fr)) 136px;min-height:${70+Math.max(...P.steps.map(x=>Math.max(1,crewOf(x).length)))*LP+76}px`;
  pad=Math.max(0,Math.min(90,($('stage').clientHeight-parseFloat($('stage').style.minHeight))/2-10));
- $('tracks').innerHTML=tracks.map(([k,n,d])=>`<button data-t="${k}" aria-pressed="${P.track===k}" ${lock?'disabled':''}><svg viewBox="0 0 62 26" aria-hidden="true">${d}</svg>${n}</button>`).join('')+`<button class="plain" id="addStep" ${lock||P.steps.length>5?'disabled':''}>Add a step</button>`;
  $('stage').querySelectorAll('.step').forEach(e=>e.remove());
  $('stage').insertAdjacentHTML('beforeend',P.steps.map((st,i)=>{const c=crewOf(st);
-  return`<div class="step ${sel===i&&!agentSel&&!connecting?'on':''}" data-i="${i}"><button class="sh" data-i="${i}"><b>${esc(st.n)}</b><small></small></button>${st.t==='you'?`<div class="chip you" style="top:${chipY(st,0)}px"><span>You decide</span></div>`:c.length?c.map((a,l)=>`<div class="chip ${st.a.length?'':'auto'}" style="top:${chipY(st,l)}px" ${st.a.length&&!lock?`draggable="true" data-n="${esc(a.n)}"`:''}><span>${esc(a.n)}</span>${st.a.length?lock?'':`<button data-x="${l}" aria-label="Remove ${esc(a.n)} from ${esc(st.n)}">×</button>`:'<em>auto</em>'}</div>`).join(''):`<div class="chip auto" style="top:${chipY(st,0)}px"><span>No agent fits</span></div>`}${held&&st.t!=='you'&&!lock?`<button class="put" data-put="${i}">Put ${esc(held)} here</button>`:''}</div>`}).join(''));
+  return`<div class="step ${sel===i&&!agentSel&&!connecting?'on':''}" data-i="${i}"><button class="sh" data-i="${i}"><b>${esc(st.n)}</b><small></small></button>${st.t==='set'?'':st.t==='you'?`<div class="chip you" style="top:${chipY(st,0)}px"><span>You decide</span></div>`:c.length?c.map((a,l)=>`<div class="chip ${st.a.length?'':'auto'}" style="top:${chipY(st,l)}px" ${st.a.length&&!lock?`draggable="true" data-n="${esc(a.n)}"`:''}><span>${esc(a.n)}</span>${st.a.length?lock?'':`<button data-x="${l}" aria-label="Remove ${esc(a.n)} from ${esc(st.n)}">×</button>`:'<em>auto</em>'}</div>`).join(''):`<div class="chip auto" style="top:${chipY(st,0)}px"><span>No agent fits</span></div>`}${held&&!noA(st)&&!lock?`<button class="put" data-put="${i}">Put ${esc(held)} here</button>`:errs[st.t]?`<span class="err"><b></b>${P.o?'errors left':'errors expected'}</span>`:''}</div>`}).join(''));
  $('dock').innerHTML=agents.map(a=>`<li><button draggable="${!lock}" data-n="${esc(a.n)}" aria-pressed="${agentSel===a.n}"><b>${esc(a.n)}</b>${a.where}, ${a.c?'about $'+(a.c*30).toFixed(2)+' a step':'free'}</button></li>`).join('');
  lastI='';paintSetup()}
 function paintSetup(){
- const S=plan(P),e=since(),est=P.steps.reduce((m,_,i)=>m+stepCost(S,i,1e9),0),used=P.o?P.steps.reduce((m,_,i)=>m+stepCost(S,i,e),0):0,ready=P.steps.every(x=>x.t==='you'||crewOf(x).length),over=est>P.cap;
- put($('sum'),'textContent',P.o?`${used?money(used):'$0.00'} spent of about $${est.toFixed(2)}`:!ready?'One step has no agent':over?`About $${est.toFixed(2)}. Raise the limit to start`:`About $${est.toFixed(2)}`);
- $('launch').hidden=!!P.o;$('launch').disabled=!ready||over||!P.goal.trim();$('goal2').readOnly=$('cap').readOnly=!!P.o;$('kind2').disabled=!!P.o;$('pref').disabled=!!P.o;
- $('stage').querySelectorAll('.sh small').forEach((x,i)=>{const st=P.steps[i],w=state(S,i),c=stepCost(S,i,P.o?Math.max(0,e):1e9);put(x,'textContent',st.t==='you'?(w||'Final say'):P.o?`${w}, ${w==='Waiting'?'$0.00':money(c)}`:`${st.t==='plan'?'In charge, ':''}${roughly(c)}`)});
+ const S=plan(P),e=since(),est=P.steps.reduce((m,_,i)=>m+stepCost(S,i,1e9),0),used=P.o?P.steps.reduce((m,_,i)=>m+stepCost(S,i,e),0):0,ready=P.steps.every(x=>noA(x)||crewOf(x).length),over=est>P.cap;
+ put($('sum'),'textContent',P.o?`${used?money(used):'$0.00'} spent of about $${est.toFixed(2)}`:!ready?'One step has no agent':over?`About $${est.toFixed(2)}. Raise the limit to start`:`About $${est.toFixed(2)}, stops at $${P.cap}`);
+ $('launch').hidden=!!P.o;$('launch').disabled=!ready||over||!P.goal.trim();$('goal2').readOnly=!!P.o;$('halt').hidden=!P.o||P.kind!=='watch'&&!!answered(P.o.id);put($('halt'),'textContent',P.o&&halted(P.o)?'Change and restart':'Stop');$('addStep').hidden=!!P.o;$('addStep').disabled=P.steps.length>7;$('kind2').disabled=!!P.o;
+ $('stage').querySelectorAll('.err').forEach(x=>{const i=+x.closest('.step').dataset.i;put(x.firstChild,'textContent',!P.o||e>=Math.max(...S[i].map(q=>q.b))?errs[P.steps[i].t]:'–')});
+ $('stage').querySelectorAll('.sh small').forEach((x,i)=>{const st=P.steps[i],w=state(S,i),c=stepCost(S,i,P.o?Math.max(0,e):1e9);put(x,'textContent',st.t==='set'?(P.tri?'Double-check on':'Double-check off'):st.t==='you'?(w||'Final say'):P.o?`${w}, ${w==='Waiting'?'$0.00':money(c)}`:`${st.t==='plan'?'In charge, ':''}${roughly(c)}`)});
  inspect(S,e)}
 const li=a=>`<ul class="rows">${a.map(([x,y,b])=>`<li class="${b?'strong':''}"><span>${x}</span><span>${y}</span></li>`).join('')}</ul>`;
 function inspect(S,e){const p=$('inspect');let h='';p.style.cssText=colour(P.kind);
@@ -392,24 +404,32 @@ function inspect(S,e){const p=$('inspect');let h='';p.style.cssText=colour(P.kin
   <span class="f" style="display:block;margin-top:14px;font-weight:600">Allowed to</span><div class="ck">${[['edit','Change files'],['run','Run commands'],['net','Use the internet']].map(([k,t])=>`<label><input type="checkbox" id="m-${k}" data-m="${k}" ${(a.may??=['edit','run']).includes(k)?'checked':''}>${t}</label>`).join('')}</div>
   <p class="note">Auto uses “Good at” to decide who gets which step.</p>`}
  else{const st=P.steps[sel],c=crewOf(st),w=state(S,sel),cost=stepCost(S,sel,P.o?Math.max(0,e):1e9);
-  if(!P.o){h=`<p class="kind">${st.t==='plan'?'In charge':'Step '+(sel+1)}</p><h2>${esc(st.n)}</h2>`;
+  if(st.t==='set'){const dis=P.o?'disabled':'',lead=P.steps.find(x=>x.t==='plan'),opt=(v,t,c)=>`<option value="${esc(v)}" ${c?'selected':''}>${esc(t)}</option>`;
+   h=`<p class="kind">First step</p><h2>Set up</h2><p>Leave it as it is, or change what matters.</p>
+   <label class="set"><span><b>Double-check</b>Two more agents test the work: one challenges it, one judges. Turn it on when being wrong is costly.</span><input type="checkbox" role="switch" id="p-tri" ${P.tri?'checked':''} ${dis}></label>
+   <label class="set"><span><b>Two versions</b>Two agents each do the work their own way.</span><input type="checkbox" role="switch" id="p-two" ${P.two?'checked':''} ${dis}></label>
+   <label class="f">In charge<select id="p-lead" ${dis}>${opt('','Auto: '+(auto(lead).list[0]?.n||'none'),!lead.a.length)}${agents.map(a=>opt(a.n,a.n,lead.a[0]===a.n)).join('')}</select></label>
+   <label class="f">Choose the other agents by<select id="p-pref" ${dis}>${[['q','Best fit'],['c','Lowest cost'],['l','Local only']].map(([v,t])=>opt(v,t,P.pref===v)).join('')}</select></label>
+   <label class="f">Stop at, in dollars<input id="p-cap" inputmode="decimal" ${dis}></label>
+   <p style="margin-top:14px">It always asks you before ${kinds[P.kind].rule}.</p>`}
+  else if(!P.o){h=`<p class="kind">${st.t==='plan'?'In charge':'Step '+(sel+1)}</p><h2>${esc(st.n)}</h2>`;
    if(st.t==='you')h+=`<p>${about.you}</p>`;else{
     h+=`<p>${st.t==='plan'?'This agent plans the work and suggests who does what. It cannot change your choices, raise the limit or skip the check.':st.a.length?'You chose '+st.a.map(esc).join(' and ')+'.':c.length?`Auto chose ${c.map(a=>esc(a.n)).join(' and ')}. ${auto(st).why}.`:'No connected agent can do this. Connect one, or change the auto setting.'}</p>`;
-    if(st.t==='check'&&clash())h+=`<p class="warn">${esc(clash().n)} and the maker both come from ${esc(clash().from)}, so they may share blind spots. Another agent is safer here.</p>`;
+    if((st.t==='check'||st.t==='judge')&&clash(st))h+=`<p class="warn">${esc(clash(st).n)} and the maker both come from ${esc(clash(st).from)}, so they may share blind spots. Another agent is safer here.</p>`;
     if(st.t==='custom')h+=`<label class="f">Step name<input id="s-name" value="${esc(st.n)}"></label>`;
-    h+=`<label class="f">Instructions<textarea id="s-say" rows="4">${esc(st.say)}</textarea></label>${st.t==='check'&&P.track==='loop'?'<p style="margin-top:12px">If it finds a problem, the work goes back to be fixed, at most twice. Then it comes to you.</p>':''}<h3>Expected cost</h3><p>${c.length?(cost<.005?'Free':'About '+money(cost)):'Unknown'}</p>${st.a.length?'<button class="ghost" id="s-auto">Use auto instead</button>':''}${st.t==='custom'?'<button class="ghost" id="s-del">Remove step</button>':''}`}}
+    h+=`<label class="f">Instructions<textarea id="s-say" rows="4">${esc(st.say)}</textarea></label>${st.t==='check'?'<p style="margin-top:12px">If it finds a problem, the work goes back to be fixed, at most twice. Then it comes to you.</p>':''}<h3>Expected cost</h3><p>${c.length?(cost<.005?'Free':'About '+money(cost)):'Unknown'}</p>${st.a.length?'<button class="ghost" id="s-auto">Use auto instead</button>':''}${st.t==='custom'?'<button class="ghost" id="s-del">Remove step</button>':''}`}}
   else{const b=P.kind==='build',done=w==='Finished',got=x=>S[sel].some(q=>e>=x(q)),fix=got(q=>q.fix?q.b:Infinity),half=e>=S[sel][0].a+(S[sel][0].b-S[sel][0].a)*.5,on=w!=='Waiting',first=e>=Math.max(...S[sel].filter(q=>!q.fix).map(q=>q.b));
    h=`<p class="kind">${w}</p><h2>${esc(st.n)}</h2>`;
-   if(st.t==='you'){const a=answered(P.o.id);h+=w==='Your turn'?`<div class="decide"><p>The check passed. Is this what you wanted?</p><div><button class="solid" data-ok="Accept">Accept</button><button data-ok="Accept with notes">Accept with notes</button></div></div>`:a?`<p>You chose “${esc(a.say)}” at ${clock(a.t)}.</p>`:`<p>${about.you}</p>`;
-    h+=`<h3>Cost by step</h3>${li(P.steps.filter(x=>x.t!=='you').map(x=>{const i=P.steps.indexOf(x);return[esc(x.n)+', '+crewOf(x).map(a=>esc(a.n)).join(' and '),e<S[i][0].a?'$0.00':money(stepCost(S,i,e)),1]}))}`}
+   if(st.t==='you'){const a=answered(P.o.id);h+=w==='Your turn'?`<div class="decide"><p>${P.tri?'It passed the double-check.':'The work is finished. Nobody has double-checked it.'} Is this what you wanted?</p><div><button class="solid" data-ok="Accept">Accept</button><button data-ok="Accept with notes">Accept with notes</button></div></div>`:a?`<p>You chose “${esc(a.say)}” at ${clock(a.t)}.</p>`:`<p>${about.you}</p>`;
+    h+=`<h3>Cost by step</h3>${li(P.steps.filter(x=>!noA(x)).map(x=>{const i=P.steps.indexOf(x);return[esc(x.n)+', '+crewOf(x).map(a=>esc(a.n)).join(' and '),e<S[i][0].a?'$0.00':money(stepCost(S,i,e)),1]}))}`}
    else{const secs=S[sel].filter(q=>q.l===0).reduce((m,q)=>m+Math.max(0,Math.min(e,q.b)-q.a),0);
     h+=li([['Agent',c.map(a=>esc(a.n)).join(' and '),1],['Time',on?Math.round(secs)+' s':'Not started'],['Cost',on?money(cost):'$0.00',1]]);
-    const did=st.t==='plan'?[['Read the objective',1],[b?'Read 14 files in the project':'Read what you attached',half],['Wrote a plan in three parts',done]]:st.t==='make'?[['Read the plan',on],[b?'Changed 9 files':'Finished parts one and two',half],[b?'Ran the tests: 31 of 33 pass':'Finished part three',first],...(P.track==='loop'?[[b?'Added the missing timeout. 33 of 33 pass':'Fixed the problem the check found',fix]]:[])]:st.t==='check'?[['Read the result, not the maker’s reasoning',on],[b?'Ran every test again':'Tested each part against the plan',half],[P.track==='loop'?(b?'Found a problem: it hangs if an agent stops replying':'Found a problem in part two, sent it back'):'Found no problems',first],...(P.track==='loop'?[['Confirmed the fix',fix]]:[])]:[['Started',on],['Finished',done]];
+    const did=st.t==='plan'?[['Read the objective',1],[b?'Read 14 files in the project':'Read what you attached',half],['Wrote a plan in three parts',done]]:st.t==='make'?[['Read the plan',on],[b?'Changed 9 files':'Finished parts one and two',half],[b?'Ran its own tests: all pass':'Finished part three',first],...(P.tri?[[b?'Added the missing timeout. All tests pass':'Fixed the problem the check found',fix]]:[])]:st.t==='check'?[['Read the result, not the maker’s reasoning',on],[b?'Ran every test again':'Tested each part against the plan',half],[P.tri?(b?'Found a problem: it hangs if an agent stops replying':'Found a problem in part two, sent it back'):'Found no problems',first],...(P.tri?[['Confirmed the fix',fix]]:[])]:st.t==='judge'?[['Read the work and the challenge',on],['Tested both against the plan',half],['Accepted the work, with the fix',done]]:[['Started',on],['Finished',done]];
     h+=`<h3>What it did</h3>${on?li(did.filter(x=>x[1]).map(x=>[x[0],''])):`<p>Starts when “${esc(P.steps[sel-1]?.n||'')}” is finished.</p>`}`;
-    if(on)h+=`<h3>Reasoning</h3><p><b>${c[0].from==='Open models'||c[0].from==='Yours'?F:S1}.</b> ${st.t==='plan'?'Three parts, because each one can be tested on its own.':st.t==='make'?(b?'I started with the part everything else depends on, then kept each change small enough to test.':'I followed the order in the plan and kept the source for each part.'):st.t==='check'?(b?'The tests pass, but none of them covers an agent that goes silent. I tried that and it hung.':'I looked for the weakest part first.'):'I followed your instructions for this step.'}</p>`;
+    if(on)h+=`<h3>Reasoning</h3><p><b>${c[0].from==='Open models'||c[0].from==='Yours'?F:S1}.</b> ${st.t==='plan'?'Three parts, because each one can be tested on its own.':st.t==='make'?(b?'I started with the part everything else depends on, then kept each change small enough to test.':'I followed the order in the plan and kept the source for each part.'):st.t==='check'?(b?'The tests pass, but none of them covers an agent that goes silent. I tried that and it hung.':'I looked for the weakest part first.'):st.t==='judge'?'The challenge was right and the fix answers it. Nothing else is unproven.':'I followed your instructions for this step.'}</p>`;
     h+=`<h3>Instructions</h3><p>${esc(st.say)}</p>`}}
   h+='<p class="note">Sample data. Nothing is really running.</p>'}
- if(h===lastI)return;lastI=h;p.innerHTML=h}
+ if(h===lastI)return;lastI=h;p.innerHTML=h;if($('p-cap'))$('p-cap').value=P.cap}
 const S1=S;
 const ways=[['app','An app on this computer','Claude Code, Codex, Antigravity and similar'],['local','A model on this computer','Through Ollama, LM Studio or similar'],['cloud','A cloud model','Anthropic, Google, Fireworks and others'],['cmd','Anything else','Give the command that starts it']];
 function connectForm(){const k=connecting.k;if(!k)return`<p class="kind">Connect an agent</p><h2>Where does it run?</h2><div class="opts">${ways.map(([a,b,c])=>`<button data-way="${a}"><b>${b}</b>${c}</button>`).join('')}</div><button class="ghost" id="c-no">Cancel</button>`;
@@ -418,27 +438,28 @@ function connectForm(){const k=connecting.k;if(!k)return`<p class="kind">Connect
  <label class="f">Name<input id="c-name" placeholder="What you want to call it"></label>
  <span style="display:block;margin-top:14px;font-weight:600">Good at</span><div class="ck">${['plan','build','check','research','create','write'].map(g=>`<label><input type="checkbox" id="c-${g}" data-cg="${g}" ${g==='build'||g==='check'?'checked':''}>${g[0].toUpperCase()+g.slice(1)}</label>`).join('')}</div>
  ${k==='cloud'?'<p style="margin-top:12px">The real app will ask for your key here and keep it on this computer. This mockup never asks for one.</p>':''}<button class="solid" id="c-ok">Add agent</button><button class="ghost" id="c-no">Cancel</button>`}
-function place(n,i,l){const st=P.steps[i];if(P.o||!st||st.t==='you'||!named2(n))return;if(l!=null&&l!==i)P.steps[l].a=P.steps[l].a.filter(x=>x!==n);
+function place(n,i,l){const st=P.steps[i];if(P.o||!st||noA(st)||!named2(n))return;if(l!=null&&l!==i)P.steps[l].a=P.steps[l].a.filter(x=>x!==n);
  if(st.t==='plan')st.a=[n];else if(!st.a.includes(n))st.a=[...st.a,n].slice(-3);held=agentSel='';connecting=null;sel=i;build()}
 // "Claude builds and Antigravity checks" fills the track as you type.
-function listen(text){const verbs={plan:/\b(plans?|leads?|in charge)\b/i,make:/\b(builds?|makes?|writes?|creates?|codes?|researches|does)\b/i,check:/\b(checks?|reviews?|tests?|verif(y|ies))\b/i},got={};
+function listen(text){const verbs={plan:/\b(plans?|leads?|in charge)\b/i,make:/\b(builds?|makes?|writes?|creates?|codes?|researches|does)\b/i,check:/\b(checks?|challenges?|reviews?|tests?|verif(y|ies))\b/i,judge:/\b(judges?|decides?)\b/i},got={};
  for(const part of text.split(/[.,;]|\band\b/i)){const a=[...agents].sort((x,y)=>y.n.length-x.n.length).find(a=>new RegExp('\\b'+a.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s*')+'\\b','i').test(part)||a.n==='Antigravity'&&/anti-?\s?gravity/i.test(part));if(!a)continue;
   const n=P.kind==='build'&&a.n==='Claude'?'Claude Code':a.n;for(const k in verbs)if(verbs[k].test(part.replace(new RegExp(a.n,'i'),''))){(got[k]??=[]).push(named2(n)?n:a.n);break}}
+ if(got.check||got.judge)trinity(P,true);
  for(const k in got)P.steps.find(x=>x.t===k).a=[...new Set(got[k])].slice(0,k==='plan'?1:3)}
 $('kind2').innerHTML=$('kind').innerHTML;
-$('back').onclick=closeSetup;$('pref').onchange=()=>build();
+$('back').onclick=closeSetup;
+$('halt').onclick=()=>{if(halted(P.o)){const p={...P,o:null,steps:P.steps.map(x=>({...x,a:[...x.a]}))};openSetup(p)}else{P.o.stop=now;build()}};
+$('addStep').onclick=()=>{P.steps.splice(-1,0,{t:'custom',n:P.kind==='build'?'Document':'Tidy up',a:[],say:P.kind==='build'?'Update the guide so it matches the change.':about.custom});sel=P.steps.length-2;agentSel=held='';connecting=null;build()};
 $('goal2').oninput=e=>{P.goal=e.target.value;listen(P.goal);build()};
-$('kind2').onchange=e=>{P.kind=e.target.value;P.steps.find(x=>x.t==='make').n=makeName[P.kind];build()};
-$('cap').oninput=e=>{P.cap=Math.max(0,parseFloat(e.target.value)||0);paintSetup()};
+$('kind2').onchange=e=>{P.kind=e.target.value;P.steps.find(x=>x.t==='make').n=makeName[P.kind];if(!P.manual)trinity(P,triFor(P.kind));sel=0;build()};
 $('connect').onclick=()=>{connecting={};agentSel=held='';build();if(innerWidth<=1100)$('inspect').scrollIntoView({behavior:'smooth'})};
-$('tracks').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.t)P.track=b.dataset.t;else{P.steps.splice(-1,0,{t:'custom',n:P.kind==='build'?'Document':'Tidy up',a:[],say:P.kind==='build'?'Update the guide so it matches the change.':about.custom});sel=P.steps.length-2;agentSel='';connecting=null}build()};
 $('stage').onclick=e=>{const pb=e.target.closest('[data-put]'),x=e.target.closest('[data-x]'),st=e.target.closest('.step');if(!st)return;const i=+st.dataset.i;
  if(pb)return place(held,i);if(x){P.steps[i].a.splice(+x.dataset.x,1)}sel=i;agentSel=held='';connecting=null;build();if(!x&&innerWidth<=1100)$('inspect').scrollIntoView({behavior:'smooth'})};
 $('dock').onclick=e=>{const b=e.target.closest('[data-n]');if(b){const n=b.dataset.n;agentSel=agentSel===n?'':n;held=P.o?'':agentSel;connecting=null;build();$('dock').querySelector(`[data-n="${CSS.escape(n)}"]`)?.focus()}};
 let drag=null;
 for(const id of['dock','stage'])$(id).addEventListener('dragstart',e=>{const b=e.target.closest('[data-n]');if(!b)return;drag={n:b.dataset.n,from:b.closest('.step')?+b.closest('.step').dataset.i:null};e.dataTransfer.setData('text/plain',drag.n);e.dataTransfer.effectAllowed='copyMove'});
 const over=el=>$('stage').querySelectorAll('.step').forEach(s=>s.classList.toggle('over',s===el));
-$('stage').ondragover=e=>{const st=e.target.closest('.step');if(!drag||!st||P.steps[st.dataset.i].t==='you'){over(null);return}e.preventDefault();over(st)};
+$('stage').ondragover=e=>{const st=e.target.closest('.step');if(!drag||!st||noA(P.steps[st.dataset.i])){over(null);return}e.preventDefault();over(st)};
 $('stage').ondragleave=e=>{if(!$('stage').contains(e.relatedTarget))over(null)};
 $('stage').ondrop=e=>{const st=e.target.closest('.step');e.preventDefault();if(drag&&st)place(drag.n,+st.dataset.i,drag.from);drag=null};
 addEventListener('dragend',()=>{drag=null;over(null)});
@@ -448,15 +469,18 @@ $('inspect').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   agents.push({n,from:{'Claude Code':'Anthropic',Codex:'OpenAI',Antigravity:'Google',Anthropic:'Anthropic',Google:'Google',OpenAI:'OpenAI'}[src]||(k==='cmd'?'Yours':'Open models'),where:k==='cloud'?'Cloud':'On this computer',q:3,c:k==='local'?0:.012,good:[...document.querySelectorAll('[data-cg]:checked')].map(x=>x.dataset.cg)});connecting=null;agentSel=held=n;build()}
  else if(b.id==='s-auto'){P.steps[sel].a=[];build()}else if(b.id==='s-del'){P.steps.splice(sel,1);sel--;build()}
  else if(b.dataset.ok){acts[P.o.id]={t:now,say:b.dataset.ok};running=true;label();paint()}};
-$('inspect').addEventListener('change',e=>{const t=e.target;if(t.dataset.g){const a=named2(agentSel);a.good=t.checked?[...a.good,t.dataset.g]:a.good.filter(x=>x!==t.dataset.g);const id=t.id;build();$(id)?.focus()}
+$('inspect').addEventListener('change',e=>{const t=e.target;if(t.id.startsWith('p-')){const id=t.id;
+  if(id==='p-tri'){trinity(P,t.checked);P.manual=true}else if(id==='p-two')P.two=t.checked;else if(id==='p-pref')P.pref=t.value;else if(id==='p-lead')P.steps.find(x=>x.t==='plan').a=t.value?[t.value]:[];else return;
+  build();$(id)?.focus();return}
+ if(t.dataset.g){const a=named2(agentSel);a.good=t.checked?[...a.good,t.dataset.g]:a.good.filter(x=>x!==t.dataset.g);const id=t.id;build();$(id)?.focus()}
  else if(t.dataset.m){const a=named2(agentSel);a.may=t.checked?[...a.may,t.dataset.m]:a.may.filter(x=>x!==t.dataset.m)}
  else if(t.id==='a-name'){const v=t.value.trim();if(v&&!named2(v)){const old=agentSel;named2(old).n=v;for(const s of P.steps)s.a=s.a.map(x=>x===old?v:x);for(const o of goals){for(const l of o.lanes)if(l.w===old)l.w=v;if(o.proj&&o.proj!==P)for(const s of o.proj.steps)s.a=s.a.map(x=>x===old?v:x)}agentSel=v;held=held&&v;build()}}
  else if(t.id==='s-name'){P.steps[sel].n=t.value.trim()||P.steps[sel].n;build()}});
-$('inspect').addEventListener('input',e=>{if(e.target.id==='s-say')P.steps[sel].say=e.target.value});
-$('launch').onclick=()=>{for(const st of P.steps)if(st.t!=='you')st.a=crewOf(st).map(a=>a.n);const S=plan(P);if(now>END-120)now=100;const id='o'+(goals.length+1),mk=P.steps.findIndex(x=>x.t==='make'),m=S[mk].filter(q=>!q.fix),we=Math.max(...m.map(q=>q.b));
- P.o={id,kind:P.kind,title:P.goal.trim(),start:now,plan:8,span:60,check:Math.max(1,S.end-we),forever:P.kind==='watch'?1:0,proj:P,lanes:P.steps[mk].a.map((w,l)=>({w,what:P.track==='side'?'Making its own version':P.steps[mk].a.length>1?'Making part '+(l+1):'Doing the work',d:0,s:m[l].b-m[l].a,lv:S1,why:'Open the track to see every step.'}))};
- if(P.kind!=='watch')P.o.ask={t:'The check passed. Is this what you wanted?',pill:'Accept it?',a:['Accept','Accept with notes']};
- goals.push(P.o);addRow(P.o);sel=0;held=agentSel='';connecting=null;running=true;label();build()};
+$('inspect').addEventListener('input',e=>{if(e.target.id==='p-cap'){P.cap=Math.max(0,parseFloat(e.target.value)||0);paintSetup()}if(e.target.id==='s-say')P.steps[sel].say=e.target.value});
+$('launch').onclick=()=>{for(const st of P.steps)if(!noA(st))st.a=crewOf(st).map(a=>a.n);const S=plan(P);if(now>END-120)now=100;const id='o'+(goals.length+1),mk=P.steps.findIndex(x=>x.t==='make'),m=S[mk].filter(q=>!q.fix),we=Math.max(...m.map(q=>q.b));
+ P.o={id,kind:P.kind,title:P.goal.trim(),start:now,plan:S[mk][0].a,span:60,check:Math.max(1,S.end-we),forever:P.kind==='watch'?1:0,proj:P,lanes:P.steps[mk].a.map((w,l)=>({w,what:P.two?'Making its own version':P.steps[mk].a.length>1?'Making part '+(l+1):'Doing the work',d:0,s:m[l].b-m[l].a,lv:S1,why:'Open the track to see every step.'}))};
+ if(P.kind!=='watch')P.o.ask={t:(P.tri?'It passed the double-check.':'Nobody has double-checked it.')+' Is this what you wanted?',pill:'Accept it?',a:['Accept','Accept with notes']};
+ goals.push(P.o);addRow(P.o);sel=1;held=agentSel='';connecting=null;running=true;label();build()};
 function drawTrack(ms){
  const cv=$('cv2'),w=cv.clientWidth,h=cv.clientHeight,R=Math.min(devicePixelRatio||1,2),x=cv.getContext('2d');if(cv.width!==Math.round(w*R)||cv.height!==Math.round(h*R)){cv.width=Math.round(w*R);cv.height=Math.round(h*R)}
  x.setTransform(R,0,0,R,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';const col=getComputedStyle(probe[P.kind]).color,S=plan(P),e=since(),els=[...$('stage').querySelectorAll('.step')];x.strokeStyle=x.fillStyle=col;
@@ -464,17 +488,17 @@ function drawTrack(ms){
  const yo=70+pad+40+34,mid=yo+(Math.max(...P.steps.map(s=>Math.max(1,crewOf(s).length)))-1)/2*LP;
  const box=els.map(k=>[k.offsetLeft,k.offsetLeft+k.offsetWidth]);
  P.steps.forEach((st,i)=>{const[x0,x1]=box[i],n=Math.max(1,crewOf(st).length),passes=S[i],last=st.t==='you',over=last?!!(P.o&&answered(P.o.id)):P.o&&e>=Math.max(...passes.map(q=>q.b));
-  for(let l=0;l<n;l++){const y=chipY(st,l)+74,A=x0+30,B=x1-30,W=B-A;
+  for(let l=0;l<n;l++){const y=chipY(st,l)+74,A=x0+22,B=x1-22,W=B-A;
    x.lineWidth=2;x.globalAlpha=P.o?.22:.6;curve(x0,mid,A,y);line(A,y,B,y);if(!last)curve(B,y,x1,mid);
    if(!P.o||e<passes[0].a)continue;x.globalAlpha=1;x.lineWidth=2.4;curve(x0,mid,A,y);
    if(last){line(A,y,A+W/2,y);if(over){line(A+W/2,y,B,y);dot(B,y,8)}else{const r=9+3*Math.sin(ms/200);x.lineWidth=2;x.beginPath();x.arc(A+W/2,y,r,0,TAU);x.stroke()}continue}
    const mine=passes.filter(q=>q.l===l);mine.forEach((q,k)=>{if(e<q.a)return;const dur=q.b-q.a,el=Math.min(e-q.a,dur),far=dur>1e5,full=far?30:Math.max(...passes.filter(z=>!!z.fix===!!q.fix).map(z=>z.b-z.a)),a0=A+q.f*W,px=(q.g-q.f)*W/full,run=far?Math.min(el,27):el,off=far?Math.max(0,el-27):0,seed=i*17+l*5+k*3+3;
-    x.beginPath();x.moveTo(a0,y);for(let a=0;a<run;a+=.1)x.lineTo(a0+a*px,y-wave(seed,off+a)*Math.min(1,(run-a)*2+.15,a*2)*24);x.lineTo(a0+run*px,y);x.stroke();x.save();x.globalAlpha=.14;x.fill();x.restore();
+    x.beginPath();x.moveTo(a0,y);for(let a=0;a<run;a+=.1)x.lineTo(a0+a*px,y-wave(seed,off+a)*Math.min(1,(run-a)*2+.15,a*2)*(st.t==='set'?0:24));x.lineTo(a0+run*px,y);x.stroke();x.save();x.globalAlpha=.14;x.fill();x.restore();
     if(e<q.b){const gx=a0+run*px,rr=running?14+4*Math.sin(ms/170):14,g=x.createRadialGradient(gx,y,0,gx,y,rr);g.addColorStop(0,col);g.addColorStop(1,'transparent');x.save();x.globalAlpha=.55;x.fillStyle=g;x.beginPath();x.arc(gx,y,rr,0,TAU);x.fill();x.restore();dot(gx,y,5)}
     else{const nx=mine[k+1];line(a0+run*px,y,nx?A+nx.f*W:B,y)}});
    if(over||(st.t==='make'&&S.back&&e>=Math.max(...passes.filter(q=>!q.fix).map(q=>q.b))))curve(B,y,x1,mid)}
   x.globalAlpha=P.o&&e<passes[0].a?.3:1;dot(x0,mid,4)});
- if(P.track==='loop'&&P.kind!=='watch'){const m=P.steps.findIndex(s=>s.t==='make'),c=P.steps.findIndex(s=>s.t==='check'),a=box[c][0]+30+.6*(box[c][1]-box[c][0]-60),b=box[m][0]+30+.64*(box[m][1]-box[m][0]-60),y0=Math.max(...P.steps[c]?[...Array(Math.max(1,crewOf(P.steps[c]).length)).keys()].map(l=>chipY(P.steps[c],l)+74):[0]),y1=chipY(P.steps[m],Math.max(1,crewOf(P.steps[m]).length)-1)+74,yb=Math.max(y0,y1)+40;
+ if(P.tri&&P.kind!=='watch'){const m=P.steps.findIndex(s=>s.t==='make'),c=P.steps.findIndex(s=>s.t==='check'),a=box[c][0]+22+.6*(box[c][1]-box[c][0]-44),b=box[m][0]+22+.64*(box[m][1]-box[m][0]-44),y0=Math.max(...P.steps[c]?[...Array(Math.max(1,crewOf(P.steps[c]).length)).keys()].map(l=>chipY(P.steps[c],l)+74):[0]),y1=chipY(P.steps[m],Math.max(1,crewOf(P.steps[m]).length)-1)+74,yb=Math.max(y0,y1)+40;
   const path=()=>{x.beginPath();x.moveTo(a,y0+4);x.lineTo(a,yb-10);x.arcTo(a,yb,a-10,yb,10);x.lineTo(b+10,yb);x.arcTo(b,yb,b,yb-10,10);x.lineTo(b,y1+5);x.stroke()};
   x.lineWidth=2;x.globalAlpha=P.o?.3:.6;x.setLineDash([2,6]);path();x.setLineDash([]);x.globalAlpha=1;
   if(P.o&&e>=S.back[0]){const len=(yb-y0)+(a-b)+(yb-y1),f=Math.min(1,(e-S.back[0])/2.5);x.lineWidth=2.4;x.setLineDash([len*f,len*2]);path();x.setLineDash([])}
@@ -483,7 +507,7 @@ function drawTrack(ms){
 const root=document.documentElement,looks={'':'Auto',black:'Black',light:'Light'},named=()=>{$('look').textContent=looks[root.dataset.look||''];$('look').setAttribute('aria-label','Theme: '+$('look').textContent)};
 $('look').onclick=()=>{const k=Object.keys(looks),n=k[(k.indexOf(root.dataset.look||'')+1)%3];if(n)root.dataset.look=n;else delete root.dataset.look;try{n?localStorage.setItem('look',n):localStorage.removeItem('look')}catch{}named()};
 addEventListener('resize',()=>{if(setup&&!$('inspect').contains(document.activeElement))build();paint()});
-named();label();openSetup(newProj('Build Brainline. Claude builds, Antigravity checks','build'));listen(P.goal);sel=1;build();
+named();label();closeSetup();
 let prev=performance.now();
 const tick=ms=>{const dt=Math.min(.1,(ms-prev)/1000);prev=ms;if(running){now=Math.min(END,now+dt*speed);if(now>=END){running=false;label()}paint()}setup?drawTrack(ms):draw(ms);requestAnimationFrame(tick)};
 requestAnimationFrame(tick);
