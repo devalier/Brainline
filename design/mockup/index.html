@@ -2,204 +2,281 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Brainline claim pipeline</title>
-<meta name="claude:search" content="Interactive interface mockup for Brainline, a pipeline in which three AI agents check every claim before it ships. Each claim is a live line drawn left to right through the agents; it rises as an agent generates text and ends where a check fails. Open a line to read the evidence and reasoning, or replay the run. Monochrome with one copper accent, in black or light. Sample data. Also: agent orchestration dashboard, activity trace, fact-checking monitor.">
+<title>Brainline mission control</title>
+<meta name="claude:search" content="Interactive interface mockup for Brainline mission control. A person sets objectives, not tasks, and several AI agents work on them. Each objective is a coloured line that splits into one lane per agent, joins again for checking, and pauses when it needs the person. Six kinds of objective, each with its own view, in black or light. Sample data. Also: agent orchestration dashboard, multi-agent control room, fleet view.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@500;600&display=swap">
 <style>
-/* Monochrome. Copper is the only colour and marks only what did not pass. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#111112,#f3f2ef);--soft:light-dark(#62626a,#9c9ca3);--track:light-dark(#f6f6f6,#0e0e10);--hover:light-dark(#efeff0,#17171a);--line:light-dark(#e2e2e4,#232327);
---copper:light-dark(#a8481f,#e58a5e);
-/* Column widths follow each stage's time limit, so one second is the same width everywhere. */
---grid:172px 12fr 7fr 22fr 16fr 7fr}
+/* Colour says what kind of objective it is. Shape says what state it is in. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#111112,#f3f2ef);--soft:light-dark(#5f5f67,#9f9fa6);--track:light-dark(#f5f5f6,#101012);--line:light-dark(#e1e1e4,#242428);
+--build:light-dark(oklch(.5 .11 250),oklch(.78 .09 250));--create:light-dark(oklch(.52 .13 5),oklch(.78 .1 5));--research:light-dark(oklch(.53 .1 85),oklch(.84 .1 90));--analyse:light-dark(oklch(.5 .08 190),oklch(.82 .08 185));--operate:light-dark(oklch(.52 .12 45),oklch(.76 .11 50));--watch:light-dark(oklch(.5 .12 300),oklch(.77 .09 300));
+--cols:216px 1fr 5fr 1.5fr 136px 56px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-look=light]{color-scheme:light}:root[data-look=black]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{height:100%}html{scroll-padding:80px 0 64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,p,blockquote{margin:0}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;text-align:start;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.page{min-height:100%;display:flex;flex-direction:column;max-width:1600px;margin:auto}
-header{padding:16px 32px 8px;display:flex;flex-wrap:wrap;gap:6px 32px;align-items:center;justify-content:space-between}
-h1{font:500 22px/1.25 Sora,"Trebuchet MS",sans-serif;letter-spacing:-.01em}
-.filter{display:flex;flex-wrap:wrap;gap:2px;margin-inline:-12px}
-.filter button{min-height:44px;padding:0 12px;font-size:15px;color:var(--soft)}
-.filter [aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
-main{padding:0 32px;flex:1}
-.g{display:grid;grid-template-columns:var(--grid)}
-.heads{position:sticky;top:0;background:var(--bg);z-index:3;padding:8px 0 10px}
-.heads div{font-size:14px;line-height:1.35;color:var(--soft);padding-inline:10px 6px}
-.heads h2{font:600 16px/1.4 "Instrument Sans",sans-serif;color:var(--ink)}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 408px;min-height:100%}
+.left{display:flex;flex-direction:column}
+.new{display:flex;gap:10px;align-items:center;padding:12px 28px 2px;flex-wrap:wrap}
+.new h1{font:600 17px Sora,"Trebuchet MS",sans-serif;margin-right:14px}
+.new input{flex:1 1 260px;min-height:46px;font-size:17px;background:var(--track);border:0;border-radius:10px;padding:0 16px}
+.new input::placeholder{color:var(--soft);opacity:1}
+.new select{min-height:46px;font-size:16px;background:var(--track);border:0;border-radius:10px;padding:0 10px}
+.solid{background:var(--ink);color:var(--bg);border-radius:10px;min-height:46px;padding:0 18px;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:2px 18px;padding:4px 28px 6px;align-items:center}
+.bar button{min-height:44px;color:var(--soft);font-weight:500}
+.bar button::before{content:"";display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--k,var(--ink));vertical-align:middle;margin-right:7px}
+.bar [aria-pressed=true]{color:var(--ink);font-weight:600}
+.bar [aria-pressed=false]::before{opacity:.45}
+#needs{margin-left:auto;color:var(--ink);font-weight:600}#needs::before{display:none}
+main{flex:1;padding:0 28px}
+.g{display:grid;grid-template-columns:var(--cols)}
+.heads{position:sticky;top:0;z-index:4;background:var(--bg);font-weight:600;font-size:14px;padding:6px 0 8px}
+.heads span{padding-left:8px}.heads span:first-child{padding-left:12px}
 #list{position:relative}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.row{position:relative;display:block;width:100%;height:68px;border-radius:6px}
-.row:hover,.row[aria-expanded=true]{background:var(--track)}
-.row b{position:absolute;left:12px;bottom:12px;font-weight:500;font-size:15px;line-height:1.35}
-.stopped .row b{color:var(--soft)}
-.detail{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px 40px;padding:18px 12px 30px;font-size:15px;position:relative;background:var(--bg);z-index:2}
-.detail h2{grid-column:1/-1;font:500 24px/1.25 Sora,sans-serif}
-.detail h3{font:600 15px/1.5 "Instrument Sans",sans-serif}
-blockquote{font-size:18px;line-height:1.5}
-mark{background:none;color:inherit;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.why{color:var(--soft);margin-top:6px}
-.none{color:var(--soft);padding:24px 0}
-footer{margin:10px 32px 0;border-top:1px solid var(--line);padding:12px 0}
-#test{position:relative;height:92px}
-#test div{position:absolute;left:12px;top:2px;width:160px;font-size:14px;line-height:1.4;color:var(--soft)}
-#test strong{display:block;font:500 22px/1.35 Sora,sans-serif;color:var(--ink)}
-.key{padding:8px 0 0 12px;font-size:14px;color:var(--soft)}
-.play{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:2px 44px;font-size:15px;z-index:3}
-.play button{min-height:44px;min-width:52px;font-weight:600}
-.play input{flex:1;height:44px;margin:0;accent-color:var(--ink);cursor:pointer}
+.obj{position:relative;border-radius:8px;cursor:pointer}
+.obj.on{background:var(--track)}
+.obj>button{position:absolute;left:12px;top:9px;width:192px;z-index:2;font-weight:600;font-size:15px;line-height:1.3}
+.obj>button small{display:block;font-size:13px;font-weight:500;color:var(--k);margin-top:3px}
+.lane{position:absolute;z-index:2;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft);pointer-events:none}
+.lane b{font-weight:600;color:var(--ink)}
+.lane.off{opacity:.25}
+.ask{position:absolute;z-index:3;right:62px;background:var(--ink);color:var(--bg);border-radius:99px;min-height:32px;padding:0 13px;font-weight:600;font-size:13px;white-space:nowrap}
+.ask.stop{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.crew{border-top:1px solid var(--line);margin:4px 28px 0;padding:4px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:0 8px}
+.crew button{padding:6px 12px;border-radius:8px;font-size:13px;line-height:1.4;color:var(--soft);min-height:48px}
+.crew b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.crew [aria-pressed=true]{background:var(--track)}
+.play{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;padding:0 28px 0 40px}
+.play button{min-height:44px;min-width:50px;font-weight:600}.play input{flex:1;height:44px;margin:0;accent-color:var(--ink)}
 output{font-variant-numeric:tabular-nums;color:var(--soft)}
-@media(max-width:820px){
- :root{--grid:12fr 12fr 17fr 14fr 8fr}
- header{padding:14px 16px 4px}main{padding:0 16px}footer{margin:10px 16px 0}.play{padding:2px 16px}
- .heads>:first-child{display:none}.heads div{font-size:13px;padding-inline:4px 2px}.heads h2{font-size:14px;line-height:1.25}.heads i{display:none}
- .row{height:86px}.row b{bottom:auto;top:6px;left:6px}
- .detail{grid-template-columns:minmax(0,1fr);padding-inline:6px}
- #test{height:170px}#test div{width:auto;right:0;left:6px}.key{padding-left:6px}
+aside{border-left:1px solid var(--line);padding:20px 24px 28px;scroll-margin-top:8px}
+@media(min-width:1101px){aside{position:sticky;top:0;height:100vh;overflow-y:auto}}
+aside .kind{color:var(--k);font-weight:600}
+aside h2{font:600 23px/1.22 Sora,"Trebuchet MS",sans-serif;margin:2px 0 10px;text-wrap:balance}
+aside h3{font:600 15px/1.5 "Instrument Sans",sans-serif;margin:20px 0 6px}
+aside p{color:var(--soft)}aside p b{color:var(--ink);font-weight:600}
+.decide{border:2px solid var(--ink);border-radius:12px;padding:14px 16px 16px;margin-top:16px}
+.decide p{color:var(--ink);font-size:16px;font-weight:500}
+.decide div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.decide button{min-height:44px;border-radius:10px;padding:0 16px;font-weight:600}
+.decide button+button{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pics button{border-radius:8px;overflow:hidden;position:relative}.pics svg{display:block;width:100%}
+.pics span{display:block;padding:5px 2px 2px;font-size:13px;color:var(--soft)}
+.pics .won{outline:3px solid var(--k);outline-offset:2px}
+.rows li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rows li span:last-child{color:var(--soft);text-align:right;flex:none;max-width:48%}
+.rows .strong span:last-child{color:var(--ink);font-weight:600}
+.chart li{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.chart i{display:inline-block;height:20px;background:var(--k);opacity:.45;border-radius:0 3px 3px 0;vertical-align:middle;margin-right:7px}.chart .hi i{opacity:1}
+.screen{border:1px solid var(--line);border-radius:12px;padding:18px 20px;text-align:center;font-size:14px}
+.screen b{display:block;font-size:17px;margin-bottom:10px}.screen i{display:block;font-style:normal;text-align:start;color:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:8px}.screen em{display:block;font-style:normal;background:var(--k);color:var(--bg);border-radius:8px;padding:8px;font-weight:600}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;padding:10px 0;list-style:none}summary::-webkit-details-marker{display:none}
+summary b{font-weight:600}summary span:last-child{color:var(--soft)}
+details p{padding:0 0 12px}
+.note{font-size:13px;margin-top:18px}
+@media(max-width:1100px){.page{display:block}aside{border:0;border-top:1px solid var(--line)}}
+@media(max-width:700px){
+ :root{--cols:minmax(0,1fr) 5fr 2fr 2.6fr 24px}
+ .new,.bar{padding-inline:16px}main{padding:0 16px}.crew{margin-inline:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.play{padding-inline:16px}
+ .new h1{width:100%}.heads span:first-child{display:none}.heads span{padding-left:3px;font-size:13px}
+ .obj>button{left:8px;right:8px;width:auto;top:8px}.obj>button small{display:inline;margin-left:7px}
+ .ask{right:26px;padding:0 10px}.bar{gap:0 14px}#needs{margin-left:0}
 }
 </style>
 <script>try{const l=localStorage.getItem('look');if(l)document.documentElement.dataset.look=l}catch{}</script>
 </head>
 <body>
 <div class="page">
-<header><h1>Can Halden Bridge reopen to 40-tonne vehicles?</h1><div class="filter" id="filter" role="group" aria-label="Show claims"></div></header>
-<main>
-  <div class="heads g" id="heads"></div>
-  <div id="list"><canvas id="lines" aria-hidden="true"></canvas></div>
-</main>
-<footer>
-  <div id="test" role="img" aria-label="Of 40 planted false claims, Quote check caught 14, the Skeptic 19 and the Arbiter 5. Two were missed."><canvas id="proof"></canvas><div><strong>5% missed</strong>2 of 40 planted errors (95% interval 1 to 17%)</div></div>
-  <p class="key">Height is words generated per second, width is time. A hollow point means an objection was raised. All sample data.</p>
-</footer>
-<div class="play"><button id="go">Pause</button><button id="rate" aria-label="Replay speed">1×</button><input id="time" type="range" min="0" max="96" step="0.1" aria-label="Replay position"><output id="clock"></output><button id="look"></button></div>
+<div class="left">
+  <form class="new" id="form"><h1>Brainline</h1>
+    <input id="goal" autocomplete="off" aria-label="New objective" placeholder="What do you want to achieve?">
+    <select id="kind" aria-label="Kind of objective"></select><button class="solid" id="start">Start</button></form>
+  <div class="bar" id="bar"></div>
+  <main><div class="heads g"><span>Objective</span><span>Plan</span><span>Work</span><span>Check</span><span>You</span><span>Done</span></div>
+    <div id="list"><canvas id="cv" aria-hidden="true"></canvas></div></main>
+  <div class="crew" id="crew" role="group" aria-label="Agents"></div>
+  <div class="play"><button id="go">Pause</button><button id="rate" aria-label="Speed">1×</button><input id="time" type="range" min="0" max="300" step="0.1" aria-label="Replay position"><output id="clock"></output><button id="look"></button></div>
+</div>
+<aside id="panel" aria-label="Selected objective"></aside>
 </div>
 <script>
 {
-const $=i=>document.getElementById(i),END=96,TAU=Math.PI*2;
+const $=i=>document.getElementById(i),END=300,TAU=Math.PI*2;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const stages=[
- {n:'Author',m:'Anthropic',u:.021,limit:12,rate:.75},
- {n:'Quote check',m:'Code',u:0,limit:7,rate:0},
- {n:'Skeptic',m:'OpenAI',u:.017,limit:22,rate:1},
- {n:'Arbiter',m:'Google',u:.012,limit:16,rate:.8},
- {n:'Report',m:'Code',u:0,limit:7,rate:0}];
-// t: when the claim enters each stage; the last entry is when it is settled.
-const claims=[
-{id:'C1',n:'Span 2 deflection',s:'Span 2 deflected 11.8 mm under the 40 t test load',t:[4,10,12,26,34],end:'passed',src:'Load test log, page 4',pre:'Vehicle held stationary for 15 minutes. ',q:'Midspan deflection, span 2: 11.8 mm at 40 t',post:', recovering to 0.3 mm within ten minutes.',sk:'No objection. The span, the load and the reading all match.',skr:'Tried to show the figure came from another span or a lighter vehicle. The log names both.',ar:'Supported. The log states the claim directly.',arr:'One source line covers every part of the claim.'},
-{id:'C2',n:'Deflection limit',s:'The deflection limit is 25 mm per span',t:[8,14,16,31,39],end:'passed',src:'Load test log, page 2',pre:'Acceptance criteria. ',q:'Permissible live-load deflection for each span is 25 mm',post:' (design limit). Residual deflection must not exceed 1 mm.',sk:'No objection. The limit applies to each span.',skr:'Checked whether 25 mm was a total for the bridge. It is stated per span.',ar:'Supported. The limit and its scope both appear.',arr:'The claim repeats the criterion without widening it.'},
-{id:'C3',n:'Bearings replaced',s:'All eight bearings were replaced in 2024',t:[12,19,21,40,52],end:'refuted',src:'Maintenance ledger, page 31',pre:'Oct 2024: ',q:'bearings 1 to 6 replaced',post:'. Bearings 7 and 8 deferred, parts on order.',sk:'Objection. The next sentence says bearings 7 and 8 were deferred.',skr:'The quote is real but covers six bearings. I read the lines around it for the other two and found them deferred.',ar:'Refuted. Six were replaced, not eight.',arr:'The Author’s quote and the Skeptic’s line come from the same entry. Together they contradict “all eight”.'},
-{id:'C4',n:'Abutment corrosion',s:'The north abutment shows no active corrosion',t:[17,24,26],end:'blocked',src:'Inspection report, page 12',pre:'Substructure. Active corrosion was observed at the north abutment drainage outlet. Repair is recommended within six months.',q:'',post:'',fake:'no active corrosion was observed at the north abutment'},
-{id:'C5',n:'Test temperature',s:'The load test was carried out at 9 °C',t:[22,29,31,46,53],end:'passed',src:'Load test log, page 1',pre:'Start 08:40. Wind light. ',q:'Ambient temperature at start: 9 °C',post:'. Deck dry.',sk:'Minor objection. This is the starting temperature only.',skr:'Looked for later readings that differ. None are recorded.',ar:'Supported. No other temperature is recorded.',arr:'The objection is fair but does not change the finding.'},
-{id:'C6',n:'Winter loading',s:'The bridge can carry 40 t vehicles in winter',t:[27,34,36,56,70],end:'held',src:'Load test log, page 6',pre:'Recommendations. ',q:'Repeat the test below 0 °C before winter operation',post:'.',sk:'Objection. The source asks for a winter test. It does not report one.',skr:'Searched all three documents for a result below 0 °C and found none.',ar:'Unproven. A person must decide.',arr:'Nothing shows the bridge fails in winter, and nothing shows it holds. The contract does not let me guess.'},
-{id:'C7',n:'Joint 3 crack',s:'The crack at joint 3 has not grown since 2022',t:[33,40,42,59,66],end:'passed',src:'Inspection report, page 9',pre:'Deck. ',q:'Crack at joint 3 measured 0.2 mm, unchanged from the 2022 survey',post:'. Continue annual monitoring.',sk:'No objection. The comparison with 2022 is explicit.',skr:'Checked for a second crack at joint 3 that could confuse the reading. There is none.',ar:'Supported. The report makes the same comparison.',arr:'Same joint, same measure, same baseline year.'},
-{id:'C8',n:'Bearings 7 and 8',s:'Bearings 7 and 8 were deferred in October 2024',t:[57,63,65,79,88],end:'passed',src:'Maintenance ledger, page 31',pre:'Oct 2024: bearings 1 to 6 replaced. ',q:'Bearings 7 and 8 deferred, parts on order',post:'.',sk:'No objection. The claim is limited to the date of the entry.',skr:'Looked for a later entry replacing them. None exists, and the claim does not go beyond October 2024.',ar:'Supported. This corrects refuted claim C3.',arr:'The new claim says only what the ledger says.'}];
-{const c=claims.pop();c.from='C3';c.begin=52;claims.splice(3,0,c)}
-const byId=Object.fromEntries(claims.map(c=>[c.id,c]));
-let now=47,open='',hover='',show='all',speed=1,running=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+// check: who decides it is done, and how. rule: what agents may not do alone.
+const kinds={
+ build:{n:'Build',check:'Tests, then a second agent',rule:'releasing or deleting',done:'It runs, and every test passes.',hint:/\b(build|fix|app|code|release|deploy|website|site|bug|feature|api|customers?)\b/i,lanes:[['Claude Code','Writing the change'],['Codex','Writing tests']]},
+ create:{n:'Create',check:'Compared with your brief',rule:'publishing',done:'You pick a version you like.',hint:/\b(image|picture|poster|logo|video|song|music|write|story|post|design|draw|campaign|caption)\b/i,lanes:[['Gemini','Making first versions'],['Fireworks','Making first versions']]},
+ research:{n:'Research',check:'Three agents test every claim',rule:'paying for sources',done:'Every claim has a source that supports it.',hint:/\b(research|find out|whether|learn|compare|sources?|evidence|read)\b/i,lanes:[['Claude','Finding sources'],['Gemini','Finding sources']]},
+ analyse:{n:'Analyse',check:'Every figure recalculated by code',rule:'changing your data',done:'The figures come out the same when recalculated.',hint:/\b(why|data|numbers|sales|cost|trend|forecast|spreadsheet|analy[sz]e|returns)\b/i,lanes:[['Local model','Preparing the data'],['Claude','Testing explanations']]},
+ operate:{n:'Operate',check:'Confirmed by the other system',rule:'sending, booking or paying',done:'The other system confirms each action.',hint:/\b(inbox|email|book|send|schedule|order|invoice|pay|reply|calendar|clear)\b/i,lanes:[['My agent','Preparing the actions']]},
+ watch:{n:'Watch',check:'Second look before alerting you',rule:'acting on what it sees',done:'Never finishes. It reports when something changes.',hint:/\b(tell me when|watch|monitor|alert|track|keep an eye)\b/i,lanes:[['Local model','Checking regularly']]}};
+const F='Full reasoning',S='Summary only',N='Reasoning not available';
+const poster=(a,b,c,k)=>`<svg viewBox="0 0 160 110" role="img" aria-label="Poster concept ${k+1}"><rect width="160" height="110" fill="${a}"/>${[
+ `<circle cx="80" cy="70" r="34" fill="${b}"/><path d="M0 78q40-16 80 0t80 0v32H0z" fill="${c}"/>`,
+ `<path d="M0 110 60 30l34 46 18-22 48 56z" fill="${b}"/><circle cx="122" cy="26" r="12" fill="${c}"/>`,
+ `${[0,1,2,3,4].map(i=>`<path d="M80 100Q${20+i*30} 70 ${20+i*30} 28" stroke="${c}" stroke-width="3" fill="none"/><circle cx="${20+i*30}" cy="26" r="11" fill="${b}"/>`).join('')}`,
+ `<rect x="24" y="20" width="50" height="70" fill="${b}"/><rect x="86" y="42" width="50" height="48" fill="${c}"/><circle cx="111" cy="26" r="9" fill="${b}"/>`][k]}</svg>`;
+// Agent lane: d delay, w seconds of work, ask pauses it until the person answers, more seconds after that, after = waits for lane n.
+const goals=[
+{id:'o1',kind:'create',title:'A launch image for the spring campaign',start:2,plan:9,span:58,check:9,
+ lanes:[{w:'Gemini',what:'Drawing two concepts',d:0,s:44,lv:S,why:'The brief says calm and optimistic. I used one large shape and left space for the headline.'},{w:'Fireworks',what:'Drawing two concepts',d:1,s:36,lv:N,why:'This model returns images only. Its prompts and settings are kept in the log.'},{w:'Local model',what:'Writing captions',d:4,s:26,lv:F,why:'Four captions, each under eight words. First tries sounded like slogans, so I cut the adjectives.'}],
+ ask:{t:'Which direction should they finish?',pill:'Choose an image',pics:1}},
+{id:'o2',kind:'build',title:'Let customers reset their password',start:14,plan:12,span:110,check:16,
+ lanes:[{w:'Claude Code',what:'Writing the reset flow',d:0,s:82,lv:S,why:'Links expire after 30 minutes and work once. I reused the existing email service instead of adding a new one.'},{w:'Codex',what:'Writing tests',d:2,s:62,ask:{t:'Codex wants to delete three old tests. They check a login page that no longer exists.',pill:'Answer Codex',a:['Delete them','Keep them']},more:24,lv:S,why:'Three tests fail because the page they open was removed in October. Deleting files needs your approval.'},{w:'My agent',what:'Packaging it',after:0,s:16,lv:F,why:'Waiting for the reset flow before I package anything.'}],
+ ask:{t:'All checks passed. Release to customers?',pill:'Release it?',a:['Release','Release to 5% first']}},
+{id:'o3',kind:'research',title:'Can Halden Bridge reopen to heavy vehicles?',start:22,plan:10,span:70,check:40,
+ lanes:[{w:'Claude',what:'Reading load tests',d:0,s:38,lv:S,why:'Span 2 deflected 11.8 mm against a 25 mm limit. The test was done at 9 °C, so I noted that winter is untested.'},{w:'Gemini',what:'Reading inspections',d:1,s:30,lv:S,why:'Only six of eight bearings were replaced. An earlier draft said all eight, so I flagged it.'},{w:'Fireworks',what:'Finding conflicts',after:1,s:20,lv:F,why:'Compared each claim with the lines around its quote. One claim stretches six bearings into eight.'}],
+ ask:{t:'Winter use is unproven. Report it as an open question?',pill:'Settle one claim',a:['Report as open','Look for more evidence']}},
+{id:'o4',kind:'analyse',title:'Why did returns rise in November?',start:34,plan:8,span:80,check:12,
+ lanes:[{w:'Local model',what:'Cleaning sales data',d:0,s:40,ask:{t:'The local model cannot open one of the 14 files. It is password protected.',pill:'Unblock',stop:1,a:['Skip that file','I have fixed the file']},more:14,lv:F,why:'13 of 14 files load. The last one asks for a password and I was not given one, so I stopped instead of guessing.'},{w:'Claude',what:'Finding causes',after:0,s:34,lv:S,why:'Waiting for clean data.'}]},
+{id:'o5',kind:'operate',title:'Clear my supplier inbox',start:58,plan:7,span:75,check:6,
+ lanes:[{w:'My agent',what:'Drafting six replies',d:0,s:56,lv:F,why:'Two suppliers ask about the same delivery, so both replies give the same date. I will not send anything myself.'}],
+ ask:{t:'Send these six replies?',pill:'Send replies?',a:['Send all six','Save as drafts']}},
+{id:'o6',kind:'watch',title:'Watch my rivals’ prices',start:0,plan:5,span:70,check:0,forever:1,
+ lanes:[{w:'Local model',what:'Checking 12 shops',d:0,s:1e6,lv:F,why:'Eleven shops are unchanged. Nordic Parts cut brake pads by 8%, which I checked twice before telling you.'}]}];
+const crew=['Claude Code','Claude','Codex','Gemini','Fireworks','Local model','My agent'];
+const acts={};let now=100,pick='o1',only='',who='',speed=1,running=!matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-// Everything on screen is derived from the time alone, so replay and live view are the same code.
-const groupOf=(c,t)=>t<c.t[c.t.length-1]?'active':c.end==='passed'?'passed':'stopped';
-const word=(c,i)=>[ 'Quote chosen',c.fake?'Not in source':'Exact match',c.fake?'':/^Obj/.test(c.sk)?'Objection':/^Min/.test(c.sk)?'Minor objection':'No objection',{passed:'Supported',refuted:'Refuted',held:'Unproven'}[c.end]||''][i];
-const status=c=>{const g=groupOf(c,now);if(g==='passed')return'verified';if(g==='stopped')return word(c,c.t.length-2).toLowerCase();let i=0;while(now>=c.t[i+1])i++;return now<c.t[0]?'being rewritten':'with '+stages[i].n};
-
-const groups=[['all','All'],['active','Running'],['stopped','Stopped'],['passed','Verified']];
-$('heads').innerHTML='<div></div>'+stages.map((s,i)=>`<div><h2>${s.n}</h2>${s.m}<i id="cost${i}" style="font-style:normal"></i></div>`).join('');
-$('filter').innerHTML=groups.map(([k])=>`<button id="f-${k}" data-k="${k}"></button>`).join('');
-$('list').insertAdjacentHTML('beforeend',claims.map(c=>`<section id="${c.id}"><button class="row" aria-expanded="false" aria-controls="d-${c.id}"><b>${esc(c.n)}</b></button><div class="detail" id="d-${c.id}" hidden></div></section>`).join('')+'<p class="none" id="none" hidden>No claims here at this point in the run.</p>');
-const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-const put=(e,k,v)=>{if(e[k]!==v)e[k]=v};
-function detail(c){
- const past=i=>c.t.length>i+1&&now>=c.t[i+1],p=(x,k='')=>x?`<p class="${k}">${esc(x)}</p>`:'';
- const say=(i,x,y)=>`<div><h3>${stages[i].n}</h3>${past(i)?p(x)+p(y,'why'):p(c.fake?'Never asked. The quote had already failed.':now>=c.t[i]?'Working on it.':'Waiting.','why')}</div>`;
- return `<h2>${esc(c.s)}</h2><div>${past(0)?`<blockquote>${esc(c.pre)}${c.q?`<mark>${esc(c.q)}</mark>`:''}${esc(c.post)}</blockquote>${p(c.src+(c.from?'. Rewritten after the first bearing claim was refuted.':''),'why')}${c.fake&&past(1)?p(`The Author quoted “${c.fake}”. That sentence is not in the document.`,'why'):''}`:p('Choosing a quote.','why')}</div>`+say(2,c.sk,c.skr)+say(3,c.ar,c.arr);
+// Everything shown is worked out from the clock and your recorded answers, so replay is exact.
+const answered=k=>acts[k]&&acts[k].t<=now?acts[k]:null;
+function read(o){
+ const pe=o.start+o.plan,L=[];
+ o.lanes.forEach((l,j)=>{const from=l.after!=null?L[l.after].end+4:pe+l.d,mid=from+l.s,key=o.id+j,a=l.ask&&answered(key);
+  const end=l.ask?(a?Math.max(a.t,mid)+l.more:Infinity):mid;
+  const st=now<from?'queued':now>=end?'done':l.ask&&!a&&now>=mid?(l.ask.stop?'stopped':'asking'):'working';
+  L.push({...l,from,mid,end,st,key,a})});
+ const we=o.forever?Infinity:Math.max(...L.map(l=>l.end)),ce=we+o.check,fa=o.ask?answered(o.id):null,de=o.ask?(fa?Math.max(fa.t,ce):Infinity):ce;
+ const asks=L.filter(l=>l.st==='asking'||l.st==='stopped').map(l=>({key:l.key,...l.ask,lane:L.indexOf(l)}));
+ if(o.ask&&now>=ce&&!fa)asks.push({key:o.id,...o.ask,lane:-1});
+ const phase=now<pe?'Planning':now>=de?'Done':now>=ce?'Waiting for you':now>=we?'Being checked':asks.length?(asks[0].stop?'Stopped, needs you':'Working, needs you'):o.forever?'Watching':'Working';
+ return{o,pe,L,we,ce,de,asks,phase,on:now>=o.start};
 }
-const drawn={};
+const PITCH=40,phone=()=>innerWidth<=700,top0=()=>phone()?56:5;
+const laneY=j=>top0()+j*PITCH+34,midY=o=>laneY((o.lanes.length-1)/2);
+const colour=k=>`--k:var(--${k})`;
+$('kind').innerHTML=Object.entries(kinds).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('bar').innerHTML=`<button data-k="">All</button>`+Object.entries(kinds).map(([k,v])=>`<button data-k="${k}" style="${colour(k)}">${v.n}</button>`).join('')+'<button id="needs"></button>';
+$('crew').innerHTML=crew.map(w=>`<button data-w="${w}"><b>${w}</b><span></span></button>`).join('');
+function addRow(o){const s=document.createElement('section');s.id=o.id;s.className='obj';s.style.cssText=colour(o.kind);
+ s.innerHTML=`<button><span>${esc(o.title)}</span><small></small></button>${o.lanes.map(l=>`<div class="lane"><b>${esc(l.w)}</b> ${esc(l.what)}</div>`).join('')}<div class="asks"></div>`;$('list').append(s)}
+goals.forEach(addRow);
+const put=(e,k,v)=>{if(e&&e[k]!==v)e[k]=v},clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const words={queued:'Waiting its turn',working:'Working',asking:'Asking you',stopped:'Stopped',done:'Finished'};
+
+function view(r){const o=r.o,L=r.L,rows=a=>`<ul class="rows">${a.map(([x,y,s])=>`<li class="${s?'strong':''}"><span>${x}</span><span>${y}</span></li>`).join('')}</ul>`;
+ if(o.id==='o1'&&now>=L[1].mid){const p=[['#f3d9c9','#d8694a','#7a2f3b','One warm shape'],['#dfe6dc','#5d8a72','#e3b04b','Open horizon'],['#e9e0ef','#c25b86','#51688f','First flowers'],['#f0ead6','#33506b','#d98d4f','Clean blocks']],won=answered('o1');
+  return `<h3>Versions so far</h3><div class="pics">${p.map((x,k)=>k<2&&now<L[0].mid?'':`<button data-act="o1" data-say="${x[3]}" class="${won?.say===x[3]?'won':''}">${poster(x[0],x[1],x[2],k)}<span>${x[3]}, ${k<2?'Gemini':'Fireworks'}</span></button>`).join('')}</div>`}
+ if(o.id==='o2'&&now>=L[0].from+20)return `<h3>What customers will see</h3><div class="screen"><b>Reset your password</b><i>Email address</i><em>Send me a link</em></div><h3>Proof</h3>${rows([['Tests passing',now>=r.we?'44 of 44':'41 of 44',1],['Files changed','7'],['Second agent’s review',now>=r.ce?'No objections':'Not started']])}`;
+ if(o.id==='o3'&&now>=L[0].from+12){const z=(t,a)=>now>=r.we+t?a:'Checking';return `<h3>Claims</h3>${rows([['Span 2 stayed within its limit at 40 tonnes',z(8,'Supported'),1],['All eight bearings were replaced',z(16,'Refuted'),1],['Joint 3 crack has not grown',z(24,'Supported'),1],['It can carry 40 tonnes in winter',z(34,'Unproven'),1]])}`}
+ if(o.id==='o4'&&now>=L[0].from+15)return `<h3>Returns per 1,000 orders</h3><ul class="chart">${[['Jul',31],['Aug',30],['Sep',33],['Oct',32],['Nov',58]].map(([m,v])=>`<li class="${v>50?'hi':''}"><span>${m}</span><span><i style="width:${v*1.25}%"></i>${v}</span></li>`).join('')}</ul><p>${now>=r.we?'Most of the rise is one glove size that runs small.':'No explanation yet. The data is still being cleaned.'}</p>`;
+ if(o.id==='o5'&&now>=L[0].from+10){const all=[['Norrland Steel','Confirm 14 January'],['Baltic Freight','Confirm 14 January'],['Osei Tools','Decline price rise'],['Pakkhus Ltd','Ask for invoice copy'],['Lumen Supply','Thank and close'],['Vik Bearings','Request two quotes']],n=Math.min(6,Math.ceil((now-L[0].from)/9)),sent=answered('o5');return `<h3>${sent?(sent.say==='Send all six'?'Sent':'Saved as drafts'):'Drafts, nothing sent'}</h3>${rows(all.slice(0,n))}`}
+ if(o.id==='o6')return `<h3>What changed</h3>${rows([['Nordic Parts, brake pads','Down 8%',1],['Eleven other shops','No change']])}`;
+ return `<h3>What you will see here</h3><p>${{build:'The working result, with its test results.',create:'The versions, side by side, for you to choose from.',research:'Each claim with its source and verdict.',analyse:'The charts and the figures behind them.',operate:'Every action before it happens.',watch:'Only what has changed.'}[o.kind]}</p>`;
+}
+let shown='';
+function paintPanel(r){const o=r.o,k=kinds[o.kind],p=$('panel');p.style.cssText=colour(o.kind);
+ let h=`<p class="kind">${k.n}</p><h2>${esc(o.title)}</h2><p><b>Done when:</b> ${k.done}</p><p><b>Asks you before:</b> ${k.rule}</p>`;
+ for(const a of r.asks)h+=`<div class="decide"><p>${esc(a.t)}</p>${a.pics?'':`<div>${a.a.map((x,i)=>`<button class="${i?'':'solid'}" data-act="${a.key}" data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}</div>`;
+ h+=view(r)+`<h3>Who is working on it</h3>`+r.L.map((l,j)=>`<details data-j="${j}"><summary><span><b>${esc(l.w)}</b> ${esc(l.what)}</span><span>${words[l.st]}</span></summary><p><b>${l.lv}.</b> ${l.st==='queued'?'Not started.':esc(l.why)}</p></details>`).join('')+`<h3>How it is checked</h3><p>${k.check}. ${now>=r.ce?'Passed.':now>=r.we?'Running now.':'Not started.'}</p>`;
+ const mine=[...r.L.map(l=>l.a),o.ask&&answered(o.id)].filter(Boolean);if(mine.length)h+=`<h3>Your decisions</h3><p>${mine.map(a=>`${clock(a.t)} ${esc(a.say)}`).join('<br>')}</p>`;
+ h+='<p class="note">Sample data. Nothing is really running.</p>';
+ if(shown===h)return;const same=p.dataset.id===o.id,op=same?[...p.querySelectorAll('details')].map(d=>d.open):[],f=p.contains(document.activeElement)?document.activeElement.dataset.act:null;
+ p.innerHTML=h;shown=h;p.dataset.id=o.id;p.querySelectorAll('details').forEach((d,i)=>d.open=!!op[i]);if(!same)p.scrollTop=0;if(f)p.querySelector(`[data-act="${f}"]`)?.focus({preventScroll:true});
+}
+let all=[];
 function paint(){
- put($('time'),'value',String(now));put($('clock'),'textContent',`${clock(now)} of ${clock(END)}`);
- const n={all:0,active:0,stopped:0,passed:0};let seen=0;
- for(const c of claims){const g=groupOf(c,now),on=now>=(c.begin??c.t[0]),el=$(c.id),row=el.firstChild,d=el.lastChild;
-  if(on){n.all++;n[g]++}
-  const vis=on&&(show==='all'||show===g);el.hidden=!vis;if(vis)seen++;put(el,'className',g);
-  const al=c.n+', '+status(c);if(row.getAttribute('aria-label')!==al)row.setAttribute('aria-label',al);
-  const o=open===c.id;row.setAttribute('aria-expanded',o);d.hidden=!o;
-  if(o){const h=detail(c);if(drawn[c.id]!==h){d.innerHTML=h;drawn[c.id]=h}}}
- $('none').hidden=!!seen;
- for(const[k,l]of groups){const b=$('f-'+k);put(b,'textContent',`${l} ${n[k]}`);b.setAttribute('aria-pressed',show===k)}
- stages.forEach((s,i)=>{if(s.u)put($('cost'+i),'textContent',`, $${(claims.filter(c=>c.t.length>i+1&&now>=c.t[i+1]).length*s.u).toFixed(2)}`)});
+ all=goals.map(read);const G=gates();put($('time'),'value',String(now));put($('clock'),'textContent',clock(now));
+ let need=0;const busy={};
+ for(const r of all){const o=r.o,e=$(o.id),vis=r.on&&(!only||only===o.kind);e.hidden=!vis;if(r.on){need+=r.asks.length;for(const l of r.L)(busy[l.w]??=[]).push(l.st)}
+  if(!vis)continue;
+  put(e.style,'height',Math.max(top0()+o.lanes.length*PITCH+6,phone()?0:e.firstChild.offsetHeight+20)+'px');e.classList.toggle('on',pick===o.id);
+  const small=e.querySelector('small');put(small,'textContent',`${kinds[o.kind].n}, ${r.phase.toLowerCase()}`);
+  e.querySelectorAll('.lane').forEach((d,j)=>{const l=r.L[j],x=l.after!=null&&G?startX(r,l,G):G[1]+26;d.hidden=now<r.pe;d.classList.toggle('off',!!who&&who!==l.w);
+   put(d.style,'left',x+4+'px');put(d.style,'top',top0()+j*PITCH-1+'px');put(d.style,'maxWidth',Math.max(60,G[2]-x+(phone()?-6:34))+'px')});
+  const box=e.querySelector('.asks'),h=r.asks.map(a=>`<button class="ask ${a.stop?'stop':''}" style="top:${(a.lane<0?midY(o):laneY(a.lane))-16}px">${phone()?(a.stop?'Unblock':'Answer'):esc(a.pill)}</button>`).join('');if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}}
+ put($('needs'),'textContent',need?`${need} need${need>1?'':'s'} you`:'Nothing needs you');
+ for(const b of $('bar').querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',b.dataset.k===only);
+ for(const b of $('crew').children){const s=busy[b.dataset.w]||[],n=s.filter(x=>x==='working').length;b.setAttribute('aria-pressed',who===b.dataset.w);
+  put(b.lastChild,'textContent',s.includes('stopped')?'Stopped':s.includes('asking')?'Asking you':n?(n>1?`Working on ${n}`:'Working'):s.includes('queued')?'Waiting its turn':'Free')}
+ paintPanel(all.find(r=>r.o.id===pick));
 }
 
-// Sample activity. In the real product these are measured words per second.
 const rnd=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
-const STEP=.42;
-const level=(seed,i,k,end)=>k<=0||k>=end?0:stages[i].rate*(.12+.88*Math.pow(rnd(seed*91+i*37+k),1.7))*(rnd(seed*13+i*7+k*3)<.16?.1:1);
-function activity(seed,i,e,dur){const u=e/STEP,k=Math.floor(u),f=u-k,s=f*f*(3-2*f),end=Math.floor(dur/STEP);return level(seed,i,k,end)*(1-s)+level(seed,i,k+1,end)*s}
-
-const probe={};for(const k of['ink','soft','line','copper','bg']){const e=document.createElement('i');e.hidden=true;e.style.color=`var(--${k})`;document.body.append(e);probe[k]=e}
-const tone=()=>Object.fromEntries(Object.entries(probe).map(([k,e])=>[k,getComputedStyle(e).color]));
-function fit(cv){const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(devicePixelRatio||1,2),x=cv.getContext('2d');if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.lineJoin=x.lineCap='round';return{x,w,h}}
-const gates=w=>{const hs=[...$('heads').children].slice(1);return[...hs.map(e=>e.offsetLeft),w-14]};
-const dot=(x,px,py,r,fill,ring,bg)=>{x.beginPath();x.arc(px,py,r,0,TAU);if(ring){x.fillStyle=bg;x.fill();x.lineWidth=2;x.strokeStyle=fill;x.stroke()}else{x.fillStyle=fill;x.fill()}};
-
-function lines(ms){
- const C=tone(),{x,w,h}=fit($('lines')),G=gates(w),phone=innerWidth<=820,amp=phone?30:40,base={};
+const level=(s,k)=>k<=0?0:(.1+.9*Math.pow(rnd(s*91+k),1.6))*(rnd(s*13+k*3)<.18?.1:1);
+const wave=(s,e)=>{const u=e/.6,k=Math.floor(u),f=u-k,q=f*f*(3-2*f);return level(s,k)*(1-q)+level(s,k+1)*q};
+const heads=[...document.querySelectorAll('.heads span')].slice(1);
+function gates(){return[...heads.map(e=>e.offsetLeft),$('list').clientWidth-14]}
+// Work column: width is time. If an objective runs long, its lane is drawn to a longer scale.
+const scale=(r,G)=>(G[2]-G[1]-58)/Math.max(r.o.span,Math.min(now,r.we)-r.pe);
+const startX=(r,l,G)=>G[1]+26+(Math.min(l.from,1e5)-r.pe<1e4?(l.from-r.pe):r.o.span*.62)*scale(r,G);
+const probe={};for(const k of['ink','bg','line',...Object.keys(kinds)]){const e=document.createElement('i');e.hidden=true;e.style.color=`var(--${k})`;document.body.append(e);probe[k]=e}
+function draw(ms){
+ const cv=$('cv'),w=cv.clientWidth,h=cv.clientHeight,R=Math.min(devicePixelRatio||1,2),x=cv.getContext('2d');
+ if(cv.width!==Math.round(w*R)||cv.height!==Math.round(h*R)){cv.width=Math.round(w*R);cv.height=Math.round(h*R)}
+ x.setTransform(R,0,0,R,0,0);x.clearRect(0,0,w,h);x.lineJoin=x.lineCap='round';
+ const C=Object.fromEntries(Object.entries(probe).map(([k,e])=>[k,getComputedStyle(e).color])),G=gates();
  x.strokeStyle=C.line;x.lineWidth=1;for(const g of G.slice(0,5)){x.beginPath();x.moveTo(g+.5,0);x.lineTo(g+.5,h);x.stroke()}
- for(const c of claims){const el=$(c.id);if(!el.hidden)base[c.id]=el.offsetTop+el.firstChild.offsetHeight-18}
- for(const c of claims){
-  const y=base[c.id];if(y===undefined)continue;
-  const last=c.t.length-1,settled=now>=c.t[last],ok=c.end==='passed',seed=+c.id.slice(1);
-  const main=settled&&!ok?.38:settled?1:.72;
-  // A refuted claim goes back to the Author: the line returns to the start of its replacement.
-  if(c.from&&base[c.from]!==undefined){const p=Math.min(1,(now-c.begin)/(c.t[0]-c.begin)),sx=G[4],sy=base[c.from],my=sy+16+($(c.from).lastChild.hidden?0:$(c.from).lastChild.offsetHeight),ex=G[0];
-   x.save();x.strokeStyle=C.copper;x.lineWidth=1.5;x.globalAlpha=.9;const len=(my-sy)+(sx-ex)+(y-my);x.setLineDash([len*p,len*2]);
-   x.beginPath();x.moveTo(sx,sy);x.lineTo(sx,my-8);x.arcTo(sx,my,sx-8,my,8);x.lineTo(ex+8,my);x.arcTo(ex,my,ex,my+8,8);x.lineTo(ex,y);x.stroke();x.restore()}
-  if(now<c.t[0])continue;
-  const pts=[[G[0],0]];let head=null;
-  for(let i=0;i<last;i++){if(now<c.t[i])break;
-   const wide=G[i+1]-G[i],dur=c.t[i+1]-c.t[i],e=Math.min(now-c.t[i],dur),px=wide/stages[i].limit;
-   for(let a=0;a<e;a+=.07)pts.push([G[i]+a*px,activity(seed,i,a,dur)]);
-   const hx=G[i]+e*px;pts.push([hx,activity(seed,i,e,dur)]);
-   if(now>=c.t[i+1]){const f=Math.min(1,(now-c.t[i+1])/.5);pts.push([hx+(G[i+1]-hx)*f,0])}else head=pts[pts.length-1]}
-  if(settled&&ok){const f=Math.min(1,(now-c.t[last])/.6);pts.push([G[4]+(G[5]-G[4])*f,0])}
-  const Y=v=>y-v*amp,endX=pts[pts.length-1][0];
-  x.save();const fill=x.createLinearGradient(0,y-amp,0,y);fill.addColorStop(0,C.ink);fill.addColorStop(1,C.bg);
-  x.globalAlpha=main*.22;x.fillStyle=fill;x.beginPath();x.moveTo(G[0],y);for(const[a,b]of pts)x.lineTo(a,Y(b));x.lineTo(endX,y);x.fill();
-  x.globalAlpha=main;x.strokeStyle=C.ink;x.lineWidth=settled&&ok?2.4:2;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,Y(b)):x.moveTo(a,Y(b)));x.stroke();
-  x.globalAlpha=settled&&!ok?.55:1;
-  for(let i=0;i<last;i++)if(now>=c.t[i+1]+.4&&!(settled&&!ok&&i===last-1))dot(x,G[i+1],y,4,C.ink,i===2&&!/^No/.test(c.sk||''),C.bg);
-  x.globalAlpha=1;
-  if(settled&&!ok&&now>=c.t[last]+.4){const s=1+Math.max(0,1-(now-c.t[last]-.4)/.6)*1.4;dot(x,G[last],y,7*s,C.copper,c.end==='held',C.bg)}
-  if(settled&&ok&&now>=c.t[last]+.6)dot(x,G[5],y,7,C.ink);
-  if(head){const hy=Y(head[1]),r=running?13+4*Math.sin(ms/160):13,gl=x.createRadialGradient(head[0],hy,0,head[0],hy,r);gl.addColorStop(0,C.ink);gl.addColorStop(1,'transparent');x.globalAlpha=.45;x.fillStyle=gl;x.beginPath();x.arc(head[0],hy,r,0,TAU);x.fill();x.globalAlpha=1;dot(x,head[0],hy,4,C.ink)}
-  if((hover===c.id||open===c.id)&&!phone){x.font='500 13px "Instrument Sans",sans-serif';x.textAlign='right';for(let i=0;i<last;i++)if(now>=c.t[i+1]){const bad=settled&&!ok&&i===last-1,t=word(c,i),tw=x.measureText(t).width;x.globalAlpha=.9;x.fillStyle=C.bg;x.beginPath();x.roundRect(G[i+1]-tw-20,y-32,tw+12,20,4);x.fill();x.globalAlpha=1;x.fillStyle=bad?C.copper:C.ink;x.fillText(t,G[i+1]-14,y-18)}}
-  x.restore();
+ const dot=(a,b,r,hollow)=>{x.beginPath();x.arc(a,b,r,0,TAU);if(hollow){x.fillStyle=C.bg;x.fill();x.lineWidth=2;x.stroke()}else x.fill()};
+ for(const r of all){const o=r.o,el=$(o.id);if(el.hidden)continue;
+  const Y=el.offsetTop,ym=Y+midY(o),col=C[o.kind],seed=+o.id.slice(1)*7;
+  x.strokeStyle=x.fillStyle=col;
+  const trace=(x0,px,y,s,e,amp,base=0)=>{x.beginPath();x.moveTo(x0,y-wave(s,base)*(base?amp:0));let q=0;for(let a=0;a<e;a+=.12){q=wave(s,base+a)*Math.min(1,(e-a)*2+.2);x.lineTo(x0+a*px,y-q*amp)}x.lineTo(x0+e*px,y);x.stroke();x.save();x.globalAlpha*=.14;x.lineTo(x0,y);x.fill();x.restore()};
+  const head=(a,b)=>{const rr=running?12+4*Math.sin(ms/170+seed):12,g=x.createRadialGradient(a,b,0,a,b,rr);g.addColorStop(0,col);g.addColorStop(1,'transparent');x.save();x.globalAlpha=.55;x.fillStyle=g;x.beginPath();x.arc(a,b,rr,0,TAU);x.fill();x.restore();dot(a,b,4)};
+  const curve=(a,b,c,d)=>{x.beginPath();x.moveTo(a,b);x.bezierCurveTo((a+c)/2,b,(a+c)/2,d,c,d);x.stroke()};
+  const flat=(a,b,y)=>{x.beginPath();x.moveTo(a,y);x.lineTo(b,y);x.stroke()};
+  x.globalAlpha=who?.3:1;x.lineWidth=2;
+  const pe=Math.min(now-o.start,o.plan),pw=(G[1]-G[0])/o.plan;trace(G[0],pw,ym,seed,pe,13);if(now<r.pe){head(G[0]+pe*pw,ym);continue}
+  dot(G[1],ym,3.5);
+  const px=scale(r,G),X1=G[1]+26;let ends=0;
+  r.L.forEach((l,j)=>{const y=Y+laneY(j),used=o.lanes.some(q=>q.after===j);x.globalAlpha=who?(who===l.w?1:.18):1;x.strokeStyle=x.fillStyle=col;x.lineWidth=2;
+   const sx=startX(r,l,G);
+   if(l.after!=null){const p=r.L[l.after],qx=p.end<1e5?X1+(p.end-r.pe)*px:0;
+    if(l.st==='queued'){x.save();x.globalAlpha*=.45;x.setLineDash([2,6]);flat(sx,G[2]-24,y);x.restore();return}
+    curve(qx,Y+laneY(l.after),sx,y)}
+   else{curve(G[1],ym,X1,y);if(l.st==='queued')return;flat(X1,sx,y)}
+   if(o.forever){const W=(G[2]-X1)*.86,sec=W/px,run=now-l.from,e=Math.min(run,sec);trace(X1,px,y,seed+j,e,14,Math.max(0,run-sec));head(X1+e*px,y);return}
+   const e1=Math.min(now,l.mid)-l.from;trace(sx,px,y,seed+j,e1,14);let hx=sx+e1*px;
+   if(l.a){const p=Math.max(l.a.t,l.mid),e2=Math.min(now,l.end)-p,gx=sx+(p-l.from)*px;flat(hx,gx,y);if(e2>0){trace(gx,px,y,seed+j+50,e2,14);hx=gx+e2*px}}
+   if(l.st==='asking'||l.st==='stopped'){x.save();x.setLineDash([2,6]);x.globalAlpha*=.8;flat(hx,G[4]-20,y);x.restore();if(l.st==='stopped'){x.lineWidth=4;x.beginPath();x.moveTo(hx,y-10);x.lineTo(hx,y+10);x.stroke();x.lineWidth=2}else dot(hx,y,6,1);return}
+   if(l.st==='working'){head(hx,y);return}
+   dot(hx,y,3);if(!used){const mx=G[2]-24;if(hx<mx)flat(hx,mx,y);curve(Math.max(hx,mx),y,G[2],ym)}});
+  x.globalAlpha=who?.3:1;x.strokeStyle=x.fillStyle=col;x.lineWidth=2;
+  if(now>=r.we){const e=Math.min(now-r.we,o.check),cw=(G[3]-G[2])/(o.check*1.15);dot(G[2],ym,3.5);trace(G[2],cw,ym,seed+80,e,13);
+   if(now<r.ce)head(G[2]+e*cw,ym);else{flat(G[2]+e*cw,G[3],ym);dot(G[3],ym,3.5);if(now>=r.de){x.lineWidth=2.6;flat(G[3],G[5],ym);dot(G[5],ym,7)}else flat(G[3],G[4]-30,ym)}}
  }
-}
-// Forty planted false claims in the same language: each line ends at the check that caught it.
-function proof(){
- const C=tone(),{x,w,h}=fit($('proof')),G=gates(w),phone=innerWidth<=820,top=phone?80:3,gap=(h-top-3)/39;
- const ends=[[14,2],[19,3],[5,4],[2,5]];let k=0;
- for(const[n,g]of ends){const y0=top+k*gap;for(let j=0;j<n;j++,k++){const y=top+k*gap,miss=g===5;x.strokeStyle=miss?C.copper:C.ink;x.globalAlpha=miss?1:.55;x.lineWidth=miss?1.8:1;x.beginPath();x.moveTo(G[0],y);x.lineTo(G[g],y);x.stroke()}
-  if(g<5){x.globalAlpha=1;x.fillStyle=C.ink;x.font='500 14px "Instrument Sans",sans-serif';x.textAlign='left';x.fillText(n+(phone?'':' caught'),G[g]+9,g===4?y0+4:y0+(n-1)*gap/2+5)}}
  x.globalAlpha=1;
 }
 const label=()=>$('go').textContent=running?'Pause':now>=END?'Replay':'Play';
-$('list').onclick=e=>{const b=e.target.closest('.row');if(b){const id=b.parentNode.id;open=open===id?'':id;paint()}};
-$('list').onpointerover=e=>{hover=e.target.closest('section')?.id||''};$('list').onpointerleave=()=>hover='';
-$('list').addEventListener('focusin',e=>{hover=e.target.closest('section')?.id||''});
-$('filter').onclick=e=>{const b=e.target.closest('button');if(b){show=b.dataset.k;paint()}};
+const choose=(id,jump)=>{pick=id;paint();if(jump&&innerWidth<=1100)$('panel').scrollIntoView({behavior:'smooth'})};
+$('list').onclick=e=>{const s=e.target.closest('.obj');if(s)choose(s.id,true)};
+$('panel').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const r=all.find(r=>r.o.id===pick);if(!r.asks.some(a=>a.key===b.dataset.act))return;
+ acts[b.dataset.act]={t:now,say:b.dataset.say};if(!running&&now<END){running=true;label()}paint()};
+$('bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='needs'){only='';const w=all.filter(r=>r.on&&r.asks.length);if(w.length){const i=w.findIndex(r=>r.o.id===pick);choose(w[(i+1)%w.length].o.id,true)}}else only=b.dataset.k;paint()};
+$('crew').onclick=e=>{const b=e.target.closest('button');if(b){who=who===b.dataset.w?'':b.dataset.w;paint()}};
+let manual=false;$('goal').oninput=()=>{if(manual)return;const v=$('goal').value,k=['watch','operate','analyse','create','research','build'].find(k=>kinds[k].hint.test(v));if(k)$('kind').value=k};
+$('kind').onchange=()=>manual=true;
+$('form').onsubmit=e=>{e.preventDefault();const t=$('goal').value.trim();if(!t){$('goal').focus();return}
+ if(now>END-60)now=100;const k=$('kind').value,id='o'+(goals.length+1);
+ const o={id,kind:k,title:t,start:now,plan:6,span:60,check:8,forever:k==='watch'?1:0,lanes:kinds[k].lanes.map(([w,what],j)=>({w,what,d:j,s:k==='watch'?1e6:30+j*7,lv:S,why:'Reasoning will appear here as the agent works.'}))};
+ if(k!=='watch')o.ask={t:'The checks passed. Is this what you wanted?',pill:'Accept it?',a:['Accept','Accept with notes']};
+ goals.push(o);addRow(o);$('goal').value='';manual=false;only='';running=true;label();choose(id);$(id).scrollIntoView({block:'nearest'})};
 $('go').onclick=()=>{if(now>=END)now=0;running=!running;label();paint()};
 $('rate').onclick=()=>{speed=speed===4?1:speed*2;$('rate').textContent=speed+'×'};
 $('time').oninput=e=>{now=+e.target.value;running=false;label();paint()};
 const root=document.documentElement,looks={'':'Auto',black:'Black',light:'Light'},named=()=>{$('look').textContent=looks[root.dataset.look||''];$('look').setAttribute('aria-label','Theme: '+$('look').textContent)};
 $('look').onclick=()=>{const k=Object.keys(looks),n=k[(k.indexOf(root.dataset.look||'')+1)%3];if(n)root.dataset.look=n;else delete root.dataset.look;try{n?localStorage.setItem('look',n):localStorage.removeItem('look')}catch{}named()};
+addEventListener('resize',()=>paint());
 named();label();paint();
 let prev=performance.now();
-const tick=ms=>{const dt=Math.min(.1,(ms-prev)/1000);prev=ms;if(running){now=Math.min(END,now+dt*speed);if(now>=END){running=false;label()}paint()}lines(ms);proof();requestAnimationFrame(tick)};
+const tick=ms=>{const dt=Math.min(.1,(ms-prev)/1000);prev=ms;if(running){now=Math.min(END,now+dt*speed);if(now>=END){running=false;label()}paint()}draw(ms);requestAnimationFrame(tick)};
 requestAnimationFrame(tick);
 }
 </script>
