@@ -34,7 +34,7 @@ Brainline opens in your browser at http://localhost:4747. `go build .` makes a s
 | Ollama, LM Studio | Start it and download a model |
 | Any API | Have your key ready |
 
-Claude Code runs commands inside a safe area. On Linux and WSL that needs `bubblewrap` and `socat` (`sudo apt install bubblewrap socat`). Windows without WSL has none, so there you choose in the agent's settings whether it may run commands.
+Claude Code runs commands inside a safe area. On Linux and WSL that needs `bubblewrap` and `socat` (Arch and Omarchy: `sudo pacman -S --needed bubblewrap socat`. Ubuntu and Debian: `sudo apt install bubblewrap socat`). Windows without WSL has none, so there you choose in the agent's settings whether it may run commands.
 
 Then open **Connect an agent**. Brainline starts the official app you are signed in to. It never sees your login. API keys stay in one file on your computer that only you can read, and are never shown, logged or exported.
 
