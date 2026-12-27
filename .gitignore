@@ -1,0 +1,5 @@
+node_modules/
+/brainline
+/brainline.exe
+/dist/
+*.log
